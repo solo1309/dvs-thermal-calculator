@@ -367,10 +367,6 @@
 <div id="vscout"></div>
 </div>
 
-<button onclick="TC.downloadReport()">Скачать полный отчёт в Word</button>
- <button onclick="TC.exportCsv()">Экспорт в CSV (Excel)</button>
-<span class="note">Полный отчёт: титульный лист, исходные данные из полей (дизель, бензин, турбокомпрессор) и все выполненные расчёты — 28 разделов, Файл — настоящий .docx: открывается в Word на ПК и на телефоне.</span>
-
 <script>
 (function(){
 const BAR=1e5;
@@ -681,10 +677,7 @@ function renderPetrol(R,P){
   row('C″v смеси при Tz',R.Cv2z,'кДж/(кмоль·К)'),
   ...(isFinite(R.tzLin)?[row('tz учебной модели (сравнение)',R.tzLin,'°C'),row('ΔTz (инженерная − учебная)',R.Tz-(R.tzLin+273.15),'К')]:[]),
   row('Pz = λ·Pc',R.Pz,'бар'),
-  (()=>{const lc=R.mu*R.Tz/R.Tc;const dev=(isFinite(lc)&&lc>0&&P.lam>0)?Math.abs(lc-P.lam)/lc*100:NaN;
-   let h='<tr><td>λ из сгорания (V = const) = μ·Tz/Tc</td><td class="r"><b>'+fmt(lc,3)+'</b></td><td>–</td></tr>';
-   if(isFinite(dev)&&dev>10)h+='<tr><td colspan=2 style="color:#b80"><b>Внимание: введённая λ = '+fmt(P.lam,2)+' расходится с λ из сгорания на '+dev.toFixed(0)+' %. При сгорании V = const λ — производная от Tz (λ = μ·Tz/Tc, тип. 3,2–4,2); согласуйте λ с этой строкой, иначе пара Pz–Tz физически несовместна.</b></td></tr>';
-   return h;})(),
+  (()=>{var lsc=R.mu*R.Tz/R.Tc,dev=(P.lam-lsc)/lsc*100,s=row('λ из сгорания (V = const) = μ·Tz/Tc',lsc,'–');if(Math.abs(dev)>10)s+='<tr><td colspan=2 style="color:#b80"><b>Введённая λ = '+fmt(P.lam,2)+' расходится с λ из сгорания на '+fmt(Math.abs(dev),1)+' %.</b> При сгорании V = const λ — производная от Tz (λ = μ·Tz/Tc, тип. 3,2–4,2); согласуйте λ с этой строкой, иначе пара Pz–Tz физически несовместна.</td></tr>';return s;})(),
   row('Pb = Pz/ε^'+fmt(P.n2,2),R.Pb,'бар'), row('Tb',R.Tb,'К')]);
  html+=block('Показатели двигателя',[
   row("Pi' (расчётное индикаторное)",R.PiT,'бар'), row('Pi',R.Pi,'бар'),
@@ -2123,6 +2116,10 @@ window.__gasProps=gasProps;
 </table>
 <button onclick="TC.protoCompare()">Сравнить</button>
 <div id="protoOut"></div></div>
+
+<button onclick="TC.downloadReport()">Скачать полный отчёт в Word</button>
+ <button onclick="TC.exportCsv()">Экспорт в CSV (Excel)</button>
+<span class="note">Полный отчёт: титульный лист, исходные данные из полей (дизель, бензин, турбокомпрессор) и все выполненные расчёты — 28 разделов, Файл — настоящий .docx: открывается в Word на ПК и на телефоне.</span>
 
 <div class="foot">© 2026 Соловьев Дмитрий Владимирович, УГНТУ, филиал в г. Октябрьском.<br>
 <b>Все права защищены.</b> Копирование и распространение материалов калькулятора — только с указанием авторства. Калькулятор предназначен для учебных расчётов по курсовой работе.</div>

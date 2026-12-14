@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор теплового расчёта ДВС и термодинамики</title>
+<style>
+ *{box-sizing:border-box}
+ body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#e3f2fd 0%,#f3e5f5 30%,#fff3e0 60%,#e8f5e9 100%);background-attachment:fixed;color:#263238;margin:0;padding:20px 16px 30px;max-width:1100px;margin:auto}
+ /* ——— Шапка ——— */
+ .top{background:linear-gradient(120deg,#1565c0,#7b1fa2 45%,#e65100);color:#fff;border-radius:14px;padding:18px 22px 14px;box-shadow:0 4px 14px rgba(60,20,120,.25);margin-bottom:6px}
+ .top h1{margin:0 0 6px;font-size:24px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+ .top .author{font-size:14px;opacity:.95;font-weight:500}
+ .top .author b{color:#ffe082}
+ /* ——— Футер ——— */
+ .foot{margin-top:26px;padding:14px 18px;border-radius:12px;background:linear-gradient(120deg,#263238,#37474f);color:#eceff1;font-size:13px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+ .foot b{color:#ffcc80}
+ h1{font-size:22px}
+ h2{font-size:18px;margin-top:6px;border-bottom:none;padding:8px 14px;border-radius:8px;color:#fff;background:#37474f;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+ #dTitle{background:linear-gradient(90deg,#ef6c00,#ffa000)}
+ #pTitle{background:linear-gradient(90deg,#2e7d32,#66bb6a)}
+ .c3 h2{background:linear-gradient(90deg,#1565c0,#42a5f5)}
+ .c4 h2{background:linear-gradient(90deg,#6a1b9a,#ab47bc)}
+ .c5 h2{background:linear-gradient(90deg,#c62828,#ef5350)}
+ .c6 h2{background:linear-gradient(90deg,#00838f,#26c6da)}
+ .c7 h2{background:linear-gradient(90deg,#4e342e,#8d6e63)}
+ h3{font-size:15px;margin:14px 0 4px;color:#1a237e}
+ .card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.14);padding:16px;margin:14px 0;border-top:5px solid}
+ .card.c1{border-top-color:#ef6c00}.card.c2{border-top-color:#2e7d32}
+ .card.c3{border-top-color:#1565c0}.card.c4{border-top-color:#6a1b9a}
+ .card.c5{border-top-color:#c62828}.card.c6{border-top-color:#00838f}
+ .card.c7{border-top-color:#4e342e}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+ label{font-size:11.5px;color:#455a64;display:block;margin-bottom:2px;font-weight:600}
+ input{width:100%;padding:6px 8px;border:1.5px solid #b0bec5;border-radius:6px;box-sizing:border-box;font-size:14px;transition:border .2s}
+ input:focus{border-color:#7b1fa2;outline:none;box-shadow:0 0 4px rgba(123,31,162,.4)}
+ select{width:100%;padding:6px 8px;border:1.5px solid #b0bec5;border-radius:6px;font-size:14px}
+ button{background:linear-gradient(135deg,#ff9800,#f4511e);color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:15px;cursor:pointer;font-weight:700;margin:6px 4px 0 0;box-shadow:0 2px 6px rgba(244,81,30,.35);transition:transform .12s,box-shadow .12s}
+ button:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(244,81,30,.45)}
+ table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+ td,th{border:1px solid #cfd8dc;padding:4px 8px;text-align:left}
+ th{background:linear-gradient(90deg,#e1f5fe,#ede7f6);color:#283593}
+ tr.sel{background:#fff9c4;font-weight:600}
+ .r{text-align:right;font-variant-numeric:tabular-nums}
+ canvas{max-width:100%;background:#fff;border:2px solid #b39ddb;border-radius:8px}
+ .note{font-size:12px;color:#607d8b}
+ button:disabled{opacity:.6;cursor:wait}
+ .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+ .btns button{font-size:13px;padding:7px 14px;background:linear-gradient(135deg,#26a69a,#00897b);margin:0}
+ .btns button.on{background:linear-gradient(135deg,#1e88e5,#3949ab);color:#fff;box-shadow:0 2px 6px rgba(30,136,229,.4)}
+ input.err{border-color:#e53935;background:#fdecea}
+ .warn{color:#b71c1c;font-weight:600}
+ .tt{position:fixed;background:#37474f;color:#fff;padding:4px 8px;border-radius:4px;font-size:12px;pointer-events:none;display:none;z-index:9}
+.mbtn{padding:8px 12px;font-size:12px;margin:2px 4px 2px 0}
+ @media (max-width:600px){.grid{grid-template-columns:1fr}input,select{font-size:16px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="top"><h1>🔥 Калькулятор теплового расчёта ДВС и термодинамики</h1>
+<div class="author">Разработал студент УГНТУ г. Октябрьский <b>Соловьев Дмитрий Владимирович</b></div></div>
+<p class="note">Методика — учебное пособие УГНТУ (Галиуллина, Филимонов) / Колчин–Демидович. По умолчанию подставлен вариант № 77 (дизель). Меняйте любые данные и жмите «Рассчитать». Блоки независимы: можно считать только то, что нужно.</p>
+
+<div class="card"><h2 id="dTitle">Тепловой расчёт дизеля с турбонаддувом</h2>
+<div class="btns">
+ <button id="bd0" onclick="TC.setDMode(0)">С турбонаддувом</button>
+ <button id="bd1" onclick="TC.setDMode(1)">Без наддува (типовой)</button>
+ <button id="bd2" onclick="TC.setDMode(2)">Без наддува — мой ε и λ</button>
+</div>
+<p class="note">Кнопка подставляет π, охлаждение, α, Pa, Pr, Tг; в «типовых» режимах ещё и ε, λ, n₁, n₂. После переключения любое поле можно править вручную; расчёт запускается только кнопкой «Рассчитать».</p>
+<h3>Задание</h3>
+<div class="grid">
+ <div><label>Ne — мощность, кВт</label><input id="Ne" value="280"></div>
+ <div><label>n — обороты, об/мин</label><input id="n" value="2500"></div>
+ <div><label>i — число цилиндров</label><input id="i" value="10"></div>
+ <div><label>φн — полнота диаграммы</label><input id="phi" value="0.93"></div>
+ <div><label>ξ — использование тепла</label><input id="xi" value="0.82"></div>
+ <div><label>ηмех — механич. КПД</label><input id="etaMex" value="0.8"></div>
+ <div><label>Kреал — поправка реального цикла (1 = идеальный)</label><input id="Kreal" value="1.0"></div>
+<div><label>Модель теплоёмкостей сгорания</label><select id="hmD"><option value="lin">учебные формулы (Колчин)</option><option value="tab">табличные средние (точные)</option><option value="nasa">NASA/Janaf-полиномы (инженерная)</option></select></div>
+<div><label><input type="checkbox" id="pmD"> ηмех по модели потерь: pм = a + b·cm</label></div>
+<div><label>a в pм, МПа (дизель 0,089)</label><input id="pmDa" value="0.089"></div>
+<div><label>b в pм, МПа·с/м (дизель 0,0118)</label><input id="pmDb" value="0.0118"></div>
+ <div><label>π — степень наддува</label><input id="pi" value="1.65"></div>
+ <div><label>ε — степень сжатия</label><input id="eps" value="15.5"></div>
+ <div><label>λ — повышение давления при сгорании</label><input id="lam" value="1.36"></div>
+ <div><label>n1 — политропа сжатия</label><input id="n1" value="1.37"></div>
+ <div><label>n2 — политропа расширения</label><input id="n2" value="1.29"></div>
+ <div><label>τ — тактность (4 или 2)</label><input id="tau" value="4"></div>
+</div>
+<h3>Топливо</h3>
+<div class="grid">
+ <div><label>C — углерод (справ. ДТ: 0,87)</label><input id="C" value="0.86"></div>
+ <div><label>H — водород (справ. ДТ: 0,126)</label><input id="H" value="0.135"></div>
+ <div><label>O — кислород (справ. ДТ: 0,004)</label><input id="O" value="0.005"></div>
+ <div><label>Qн — теплота сгорания, кДж/кг (справ. ДТ: 42 500)</label><input id="Qn" value="41500"></div>
+</div>
+<div class="grid">
+ <div><label>Топливо из справочника</label><select id="fuelSelD"></select></div>
+ <div><label>&nbsp;</label><button class="mbtn" onclick="TC.fuelFill('d')">Подставить состав и Qн</button></div>
+</div>
+<div id="fuelNoteD" class="note"></div>
+<h3>Параметры процесса</h3>
+<div class="grid">
+ <div><label>α — коэффициент избытка воздуха</label><input id="alpha" value="1.8"></div>
+ <div><label>P0 — давление среды, бар</label><input id="P0" value="1.013"></div>
+ <div><label>T0 — температура среды, К</label><input id="T0" value="288"></div>
+ <div><label>m — политропа нагнетателя</label><input id="m" value="1.6"></div>
+ <div><label>ΔTохл — охлаждение воздуха, К</label><input id="dTohl" value="76"></div>
+ <div><label>Tг — темп. остаточных газов, К</label><input id="Tr" value="700"></div>
+ <div><label>ΔT — подогрев от стенок, К</label><input id="dT" value="5"></div>
+ <div><label>Pa = … · Pк (0,8–1,1)</label><input id="PaK" value="0.9"></div>
+ <div><label>Pr = … · Pк (0,75–1,0)</label><input id="PrK" value="0.85"></div>
+ <div><label>e — отношение S/D</label><input id="e" value="1.0"></div>
+ <div><label>c — коэфф. в формуле охлаждения</label><input id="ck" value="0.45"></div>
+ <div><label>h — показатель в формуле охлаждения</label><input id="hk" value="0.65"></div>
+</div>
+<label class="note"><input type="checkbox" id="k05" checked> множитель ×0,5 в формуле Qохл (есть в методичке УГНТУ)</label>
+<br><button id="btnCalc" onclick="TC.calc()">Рассчитать</button>
+<span class="note"> Расчёт: наддув → термохимия → сжатие/сгорание/расширение → показатели → цилиндр → диаграмма → тепловой баланс. Подсказка: Ne в кВт = Qe в кДж/с (1 кВт = 1 кДж/с), все давления — в барах (1 бар = 100 000 Па).</span>
+<div id="out"></div>
+<div class="btns">
+ <button onclick="TC.storeCompare('Д')">Запомнить текущий расчёт</button>
+ <button onclick="TC.runCompare('Д')">Сравнить с текущим</button>
+ <button onclick="TC.sensitivity('Д')">Анализ ±5 %</button>
+</div>
+<div id="dcmpOut" class="note"></div>
+<div id="dsensOut" class="note"></div>
+<canvas id="dsensCv" width="640" height="320" style="display:none"></canvas>
+</div>
+
+<div class="card" id="hb"></div>
+<div class="card" id="cyl" style="display:none"></div>
+<div class="card" id="dia"></div>
+
+<h2 id="pTitle">Тепловой расчёт бензинового двигателя</h2>
+<div class="card">
+<p class="note">Методика Колчина–Демидовича для двигателей с воспламенением от свечи: сгорание при V = const (ρ = 1), γост принимается (0,04–0,10), при α &lt; 1 учитывается неполнота сгорания (CO). По умолчанию — атмосферный четырёхцилиндровый (π = 1 — без наддува).</p>
+<div class="btns">
+ <button id="bp0" onclick="TC.setPMode(0)">Атмосферный</button>
+ <button id="bp1" onclick="TC.setPMode(1)">С наддувом</button>
+ <button id="bp2" onclick="TC.setPMode(2)">Атмосферный — мой ε и λ</button>
+</div>
+<p class="note">Кнопка подставляет π, охлаждение, α, γост, Pa, Pr, Tг; в «типовых» режимах ещё и ε, λ, n₁, n₂. После переключения любое поле можно править вручную; расчёт запускается только кнопкой «Рассчитать».</p>
+<div class="grid">
+ <div><label>Ne — мощность, кВт</label><input id="pNe" value="75"></div>
+ <div><label>n — обороты, об/мин</label><input id="pn" value="5600"></div>
+ <div><label>i — число цилиндров</label><input id="pnc" value="4"></div>
+ <div><label>φн — полнота диаграммы</label><input id="pphi" value="0.93"></div>
+ <div><label>ξ — использование тепла (0,85–0,95)</label><input id="pxi" value="0.9"></div>
+ <div><label>ηмех — механич. КПД</label><input id="petaMex" value="0.8"></div>
+ <div><label>Kреал — поправка реального цикла (1 = идеальный)</label><input id="pKreal" value="1.0"></div>
+<div><label>Модель теплоёмкостей сгорания</label><select id="hmP"><option value="tab">табличные средние (учебная)</option><option value="nasa">NASA/Janaf-полиномы (инженерная)</option></select></div>
+<div><label><input type="checkbox" id="pmP"> ηмех по модели потерь: pм = a + b·cm</label></div>
+<div><label>a в pм, МПа (бензин 0,034)</label><input id="pmPa" value="0.034"></div>
+<div><label>b в pм, МПа·с/м (бензин 0,0113)</label><input id="pmPb" value="0.0113"></div>
+ <div><label>ε — степень сжатия (6–10)</label><input id="peps" value="9.3"></div>
+ <div><label>λ — повышение давления при сгорании (2–4)</label><input id="plam" value="3.5"></div>
+ <div><label>n1 — политропа сжатия</label><input id="pn1" value="1.36"></div>
+ <div><label>n2 — политропа расширения (1,20–1,30)</label><input id="pn2" value="1.25"></div>
+ <div><label>τ — тактность (4 или 2)</label><input id="ptau" value="4"></div>
+</div>
+<h3>Топливо (бензин)</h3>
+<div class="grid">
+ <div><label>C — углерод (справ. бензина: 0,855)</label><input id="pC" value="0.855"></div>
+ <div><label>H — водород (справ. бензина: 0,145)</label><input id="pH" value="0.145"></div>
+ <div><label>O — кислород (справ. бензина: 0)</label><input id="pO" value="0"></div>
+ <div><label>Qн — теплота сгорания, кДж/кг (справ. бензина: 44 000)</label><input id="pQn" value="44000"></div>
+</div>
+<div class="grid">
+ <div><label>Топливо из справочника</label><select id="fuelSelP"></select></div>
+ <div><label>&nbsp;</label><button class="mbtn" onclick="TC.fuelFill('p')">Подставить состав и Qн</button></div>
+</div>
+<div id="fuelNoteP" class="note"></div>
+<h3>Параметры процесса</h3>
+<div class="grid">
+ <div><label>α — коэффициент избытка воздуха (0,85–0,95)</label><input id="palpha" value="0.92"></div>
+ <div><label>P0 — давление среды, бар</label><input id="pP0" value="1.013"></div>
+ <div><label>T0 — температура среды, К</label><input id="pT0" value="288"></div>
+ <div><label>π — степень наддува (1 = без наддува)</label><input id="ppi" value="1"></div>
+ <div><label>m — политропа нагнетателя</label><input id="pm" value="1.8"></div>
+ <div><label>ΔTохл — охлаждение воздуха, К (0 = нет)</label><input id="pdTohl" value="0"></div>
+ <div><label>Tг — темп. остаточных газов (900–1000 К)</label><input id="pTr" value="950"></div>
+ <div><label>ΔT — подогрев от стенок, К</label><input id="pdT" value="10"></div>
+ <div><label>γост — коэффициент остаточных газов (0,04–0,10)</label><input id="pgam" value="0.06"></div>
+ <div><label>Pa = … · Pк (0,85–0,9)</label><input id="pPaK" value="0.85"></div>
+ <div><label>Pr = … · Pк (1,05–1,25)</label><input id="pPrK" value="1.15"></div>
+ <div><label>e — отношение S/D</label><input id="pee" value="0.9"></div>
+</div>
+<button id="btnPetrol" onclick="TC.calcPetrol()">Рассчитать бензиновый</button>
+<span class="note">Сжатие → сгорание при V = const (подбор t_z) → расширение → показатели → цилиндр → диаграмма.</span>
+<div id="pout"></div>
+<div class="btns">
+ <button onclick="TC.storeCompare('Б')">Запомнить текущий расчёт</button>
+ <button onclick="TC.runCompare('Б')">Сравнить с текущим</button>
+ <button onclick="TC.sensitivity('Б')">Анализ ±5 %</button>
+</div>
+<div id="pcmpOut" class="note"></div>
+<div id="psensOut" class="note"></div>
+<canvas id="psensCv" width="640" height="320" style="display:none"></canvas>
+</div>
+<div class="card" id="pdia"></div>
+<div class="card" id="hbP"></div>
+
+
+
+<h2>Идеальный цикл (Тринклер / Дизель / Отто)</h2>
+<div class="card">
+<div class="grid">
+ <div><label>p1 — начало сжатия, бар</label><input id="c_p1" value="1"></div>
+ <div><label>T1 — начало сжатия, К</label><input id="c_T1" value="300"></div>
+ <div><label>ε — степень сжатия</label><input id="c_eps" value="15.5"></div>
+ <div><label>λ — повышение давления (1 = цикл Дизеля)</label><input id="c_lam" value="1.36"></div>
+ <div><label>ρ — предварит. расширение (1 = Отто)</label><input id="c_rho" value="1.8"></div>
+ <div><label>k — показатель адиабаты</label><input id="c_k" value="1.36"></div>
+ <div><label>R газа, Дж/(кг·К) (воздух 287)</label><input id="c_R" value="287"></div>
+ <div><label>cv, Дж/(кг·К) (воздух 718)</label><input id="c_cv" value="718"></div>
+</div>
+<button onclick="TC.calcCycle()">Рассчитать цикл</button><button onclick="TC.cycleFromD()">Из расчёта дизеля</button><button onclick="TC.cycleFromP()">Из расчёта бензина</button>
+<p class="note">Для согласованности задавайте k = 1 + R/cv (для воздуха 287/718 → k ≈ 1,4). Если k отличается от 1 + R/cv, численный и аналитический КПД разойдутся. Пример: при k = 1,36 согласуйте cv = R/(k−1) = 287/0,36 ≈ 797 Дж/(кг·К) — или задайте k = 1 + R/cv.</p>
+<div id="cout" class="note"></div>
+</div>
+
+<h2>Изопроцессы и адиабата (на 1 кг газа)</h2>
+<div class="card">
+<div class="grid">
+ <div><label>Процесс</label><select id="itype"><option value="v">изохорный (V = const)</option><option value="p">изобарный (p = const)</option><option value="t">изотермный (T = const)</option><option value="a">адиабатный</option><option value="poly">политропный</option></select></div>
+ <div><label>p1, бар</label><input id="ip1" value="1"></div>
+ <div><label>v1, м³/кг (можно оставить пустым)</label><input id="iv1" value=""></div>
+ <div><label>T1, К</label><input id="iT1" value="300"></div>
+ <div><label>p2, бар (что задано)</label><input id="ip2" value=""></div>
+ <div><label>v2, м³/кг (что задано)</label><input id="iv2" value=""></div>
+ <div><label>T2, К (что задано)</label><input id="iT2" value=""></div>
+ <div><label>k — показатель адиабаты</label><input id="ik" value="1.4"></div>
+ <div><label>n — показатель политропы</label><input id="inp" value="1.3"></div>
+ <div><label>R газа, Дж/(кг·К)</label><input id="iR" value="287"></div>
+ <div><label>cv, Дж/(кг·К)</label><input id="icv" value="718"></div>
+ <div><label>Точка из расчёта ДВС</label><select id="isoSrc"><option value="a">конец сжатия (a)</option><option value="z">конец сгорания (z)</option><option value="b">конец расширения (b)</option></select></div>
+ <div><label>Подстановка состояния</label><button class="mbtn" onclick="TC.isoFill('d')">Из расчёта дизеля</button> <button class="mbtn" onclick="TC.isoFill('p')">Из расчёта бензина</button></div>
+</div>
+<button onclick="TC.calcIso()">Рассчитать процесс</button>
+<div id="iout" class="note"></div>
+</div>
+
+<h2>КПД цикла Карно</h2>
+<div class="card">
+<div class="grid">
+ <div><label>T1 — температура горячего источника, К</label><input id="kT1" value="800"></div>
+ <div><label>T2 — температура холодного источника, К</label><input id="kT2" value="300"></div>
+</div>
+<button onclick="TC.calcCarnot()">Рассчитать</button>
+<div id="kout" class="note"></div>
+</div>
+
+<h2>Универсальные расчёты термодинамики</h2>
+<div class="card"><h3>Уравнение состояния идеального газа pV = mRT/μ</h3>
+<div class="grid">
+ <div><label>p, Па (или МПа, если отметить)</label><input id="gp" value=""></div>
+ <div><label>V, м³</label><input id="gV" value=""></div>
+ <div><label>T, К</label><input id="gT" value=""></div>
+ <div><label>m, кг</label><input id="gm" value=""></div>
+ <div><label>μ, кг/кмоль (воздух 28,97)</label><input id="gmu" value="28.97"></div>
+</div>
+<label class="note"><input type="checkbox" id="gMPa"> давление вводится в МПа</label>
+<button onclick="TC.gasCalc()">Рассчитать</button>
+<div id="gout" class="note"></div>
+</div>
+
+<div class="card"><h3>Политропный процесс 1–2 (на 1 кг газа)</h3>
+<div class="grid">
+ <div><label>p1, бар</label><input id="p1" value=""></div>
+ <div><label>v1, м³/кг (можно оставить пустым)</label><input id="v1" value=""></div>
+ <div><label>T1, К</label><input id="t1" value=""></div>
+ <div><label>n — показатель политропы</label><input id="np" value="1.3"></div>
+ <div><label>p2, бар (что задано)</label><input id="p2" value=""></div>
+ <div><label>v2, м³/кг (если задано)</label><input id="v2" value=""></div>
+ <div><label>R газа, Дж/(кг·К) (воздух 287)</label><input id="Rg" value="287"></div>
+ <div><label>cv, Дж/(кг·К) (воздух 718)</label><input id="cv" value="718"></div>
+ <div><label>Точка из расчёта ДВС</label><select id="polySrc"><option value="a">сжатие a → c</option><option value="z">расширение z → b</option><option value="b">конец расширения (b) — только p1, T1</option></select></div>
+ <div><label>Подстановка состояния</label><button class="mbtn" onclick="TC.polyFill('d')">Из расчёта дизеля</button> <button class="mbtn" onclick="TC.polyFill('p')">Из расчёта бензина</button></div>
+</div>
+<button onclick="TC.polyCalc()">Рассчитать</button>
+<div id="pout2" class="note"></div>
+</div>
+
+
+<h2>Табличные значения: газы и продукты сгорания</h2>
+<div class="card"><h3>Свойства газа по таблицам</h3>
+<div class="grid">
+ <div><label>Газ</label><select id="gasSel">
+  <option value="air">Воздух (абсолютно сухой)</option><option value="O2">Кислород O₂</option><option value="N2">Азот N₂</option><option value="CO">Оксид углерода CO</option><option value="CO2">Углекислый газ CO₂</option><option value="H2O">Водяной пар H₂O</option><option value="SO2">Сернистый газ SO₂</option><option value="H2">Водород H₂</option><option value="He">Гелий He</option><option value="Ar">Аргон Ar</option><option value="CH4">Метан CH₄</option><option value="NH3">Аммиак NH₃</option><option value="C2H6">Этан C₂H₆</option><option value="C3H8">Пропан C₃H₈</option><option value="C2H4">Этилен C₂H₄</option><option value="C2H2">Ацетилен C₂H₂</option>
+ </select></div>
+ <div><label>Температура t, °C</label><input id="gasT" value="25"></div>
+</div>
+<button onclick="TC.calcGasProps()">Рассчитать свойства</button>
+<div id="gasout" class="note"></div>
+<div><label>Подстановка свойств</label>
+ <button class="mbtn" onclick="TC.gasToIso()">→ Изопроцессы</button>
+ <button class="mbtn" onclick="TC.gasToPoly()">→ Политропа</button>
+ <button class="mbtn" onclick="TC.gasToCycle()">→ Идеальный цикл</button>
+ <button class="mbtn" onclick="TC.gasToEq()">→ Уравнение состояния (µ)</button>
+</div>
+</div>
+<div class="card"><h3>Продукты сгорания топлива (состав и свойства смеси)</h3>
+<div class="grid">
+ <div><label>C — углерод, доля масс.</label><input id="fbC" value="0.86"></div>
+ <div><label>H — водород, доля масс.</label><input id="fbH" value="0.135"></div>
+ <div><label>O — кислород, доля масс.</label><input id="fbO" value="0.005"></div>
+ <div><label>α — коэффициент избытка воздуха</label><input id="fbA" value="1.8"></div>
+ <div><label>Температура t, °C</label><input id="fbT" value="1500"></div>
+</div>
+<div><label>Топливо из расчётов</label>
+ <button class="mbtn" onclick="TC.fuelFromD()">Из расчёта дизеля</button>
+ <button class="mbtn" onclick="TC.fuelFromP()">Из расчёта бензина</button>
+</div>
+<div><label>Топливо из справочника (C, H, O; α остаётся вашим)</label>
+ <select id="fuelSelB" style="max-width:100%"></select>
+ <button class="mbtn" onclick="prodFill()">Подставить состав</button></div>
+<button onclick="TC.combCalc()">Рассчитать продукты</button>
+<div id="combout" class="note"></div>
+<div><label>Подстановка свойств смеси</label>
+ <button class="mbtn" onclick="TC.combToIso()">→ Изопроцессы</button>
+ <button class="mbtn" onclick="TC.combToPoly()">→ Политропа</button>
+ <button class="mbtn" onclick="TC.combToCycle()">→ Идеальный цикл</button>
+</div>
+</div>
+
+<div class="card"><h3>Смесь газов (произвольный состав)</h3>
+<p class="note">Задайте до шести компонентов и их доли. Схема «молярные (объёмные) доли» — доли по объёму, как в учебных задачах на состав дымовых газов; «массовые доли» — по массе. Сумма долей должна быть равна 1 (±0,001). Свойства каждого компонента — из тех же учебных таблиц (интерполяция по температуре).</p>
+<div class="grid"><div><label>Схема долей</label><select id="mixScheme"><option value="mol">Молярные (объёмные)</option><option value="mass">Массовые</option></select></div><div><label>Температура t, °C</label><input id="mixT" value="25"></div></div>
+<div id="mixRows"></div>
+<div class="grid"><div><label>Топливо → дымовые газы</label><select id="mixFuel" style="max-width:100%"></select></div><div><label>α — избыток воздуха</label><input id="mixAlpha" value="1.8"></div></div>
+<div><label>Быстрая сборка смеси</label>
+ <button class="mbtn" onclick="mixFromFuelSel()">Дымовые газы топлива</button>
+ <button class="mbtn" onclick="mixFromD()">Из расчёта дизеля</button>
+ <button class="mbtn" onclick="mixFromP()">Из расчёта бензина</button>
+ <button class="mbtn" onclick="mixPresetApply()">Пресет</button>
+ <select id="mixPreset" style="max-width:100%"></select></div>
+
+<button onclick="TC.mixCalc()">Рассчитать смесь</button>
+<div id="mixout" class="note"></div>
+<div><label>Подстановка свойств смеси</label>
+ <button class="mbtn" onclick="TC.mixToIso()">→ Изопроцессы</button>
+ <button class="mbtn" onclick="TC.mixToPoly()">→ Политропа</button>
+ <button class="mbtn" onclick="TC.mixToCycle()">→ Идеальный цикл</button>
+ <button class="mbtn" onclick="TC.mixToEq()">→ Уравнение состояния (µ)</button>
+</div></div>
+
+<div class="card">
+<h2>Внешняя скоростная характеристика</h2>
+<p class="note">Поведение спроектированного двигателя на разных оборотах при полной подаче топлива. Данные подставляются из последнего теплового расчёта. Формула Лейдермана: бензин — a=b=c=1; дизель — a=0,53; b=1,56; c=1,09. Me = 9550·Ne/n; pe = 300·τ·Ne/(i·Vh·n); ge — квадратичная эмпирика (1,2/1,55 − … + ω²).</p>
+<div>
+ <button class="mbtn" onclick="TC.vscFromD()">Из расчёта дизеля</button>
+ <button class="mbtn" onclick="TC.vscFromP()">Из расчёта бензина</button>
+</div>
+<div class="grid">
+ <div><label>Тип двигателя</label><select id="vsType"><option value="p">Бензиновый</option><option value="d">Дизельный</option></select></div>
+ <div><label>Ne ном, кВт</label><input id="vNe"></div>
+ <div><label>n ном, об/мин</label><input id="vn"></div>
+ <div><label>i, цилиндров</label><input id="vi"></div>
+ <div><label>τ, тактность</label><input id="vtau"></div>
+ <div><label>Vh, л (на цилиндр)</label><input id="vVh"></div>
+ <div><label>geN, г/(кВт·ч)</label><input id="vge"></div>
+ <div><label>n мин, об/мин</label><input id="vnmin" placeholder="авто: 0,2·n"></div>
+ <div><label>n макс, об/мин</label><input id="vnmax" placeholder="авто: 1,2·n"></div>
+</div>
+<button onclick="TC.vscCalc()">Рассчитать характеристику</button>
+<div id="vscout"></div>
+</div>
+
+<button onclick="TC.downloadReport()">Скачать полный отчёт в Word</button>
+ <button onclick="TC.exportCsv()">Экспорт в CSV (Excel)</button>
+<span class="note">Полный отчёт: титульный лист, исходные данные из полей (дизель, бензин, турбокомпрессор) и все выполненные расчёты — 28 разделов, Файл — настоящий .docx: открывается в Word на ПК и на телефоне.</span>
+
+<script>
+(function(){
+const BAR=1e5;
+const O2_AIR=0.21;      // доля кислорода в воздухе (мольная)              // 1 бар = 100 000 Па
+const S_COEFF=0.785;        // площадь поршня F = 0.785·D² (методичка)
+const T_CO2=[35.86,40.52,44.55,48.14,51.25,53.96,56.35,58.53,60.50,62.32,63.94,65.44,66.83,68.12,69.32,70.46];
+const T_H2O=[33.61,34.47,35.44,36.51,37.62,38.78,39.94,41.12,42.29,43.47,44.64,45.79,46.92,48.03,49.11,50.16];
+const T_O2 =[29.31,29.95,30.62,31.32,32.04,32.77,33.47,34.13,34.75,35.34,35.89,36.41,36.90,37.36,37.78,38.19];
+const T_N2 =[29.12,29.15,29.31,29.56,29.89,30.28,30.69,31.11,31.52,31.93,32.30,32.65,32.99,33.30,33.61,33.88];
+const T_AIR=[29.12,29.27,29.55,29.90,30.28,30.67,31.05,31.42,31.77,32.09,32.39,32.66,32.92,33.16,33.38,33.58];
+function cp(tab,t){const k=Math.min(Math.max(t,0),1499)/100;const i0=Math.floor(k);
+ if(i0>=tab.length-1)return tab[tab.length-1];const f=k-i0;return tab[i0]+f*(tab[i0+1]-tab[i0]);}
+function cp2(tab,t){const k=t/100;const nn=tab.length-1;
+ if(k<=0)return tab[0];
+ if(k>=nn){const s=tab[nn]-tab[nn-1];return tab[nn]+(k-nn)*s;}
+ const i0=Math.floor(k),f=k-i0;return tab[i0]+f*(tab[i0+1]-tab[i0]);}
+// ——— Инженерный модуль теплоёмкостей (спектроскопические таблицы cp(T), калибровка по JANAF, ≤2%) ———
+const SPEC_T=[273.15,298.15,323.15,348.15,373.15,398.15,423.15,448.15,473.15,498.15,523.15,548.15,573.15,598.15,623.15,648.15,673.15,698.15,723.15,748.15,773.15,798.15,823.15,848.15,873.15,898.15,923.15,948.15,973.15,998.15,1023.15,1048.15,1073.15,1098.15,1123.15,1148.15,1173.15,1198.15,1223.15,1248.15,1273.15,1298.15,1323.15,1348.15,1373.15,1398.15,1423.15,1448.15,1473.15,1498.15,1523.15,1548.15,1573.15,1598.15,1623.15,1648.15,1673.15,1698.15,1723.15,1748.15,1773.15,1798.15,1823.15,1848.15,1873.15,1898.15,1923.15,1948.15,1973.15,1998.15,2023.15,2048.15,2073.15,2098.15,2123.15,2148.15,2173.15,2198.15,2223.15,2248.15,2273.15,2298.15,2323.15,2348.15,2373.15,2398.15,2423.15,2448.15,2473.15,2498.15,2523.15,2548.15,2573.15,2598.15,2623.15,2648.15,2673.15,2698.15,2723.15,2748.15,2773.15,2798.15,2823.15,2848.15,2873.15,2898.15,2923.15,2948.15,2973.15,2998.15,3023.15,3048.15,3073.15,3098.15,3123.15,3148.15,3173.15,3198.15,3223.15,3248.15,3273.15,3298.15,3323.15,3348.15,3373.15,3398.15,3423.15,3448.15,3473.15,3498.15,3523.15,3548.15,3573.15,3598.15,3623.15,3648.15,3673.15,3698.15,3723.15,3748.15,3773.15,3798.15,3823.15,3848.15,3873.15,3898.15,3923.15,3948.15,3973.15];
+const SPEC_H={
+ N2:[0.0,727.8,1455.8,2184.3,2913.5,3643.6,4375.1,5108.2,5843.3,6580.8,7320.9,8064.0,8810.4,9560.2,10313.7,11071.0,11832.3,12597.6,13367.1,14140.7,14918.5,15700.4,16486.4,17276.6,18070.7,18868.8,19670.8,20476.6,21286.1,22099.2,22915.8,23735.8,24559.1,25385.6,26215.3,27047.9,27883.5,28721.9,29563.0,30406.7,31253.0,32101.8,32952.9,33806.4,34662.0,35519.8,36379.6,37241.5,38105.2,38970.9,39838.3,40707.5,41578.3,42450.8,43324.8,44200.3,45077.3,45955.7,46835.5,47716.6,48599.0,49482.6,50367.5,51253.4,52140.5,53028.7,53918.0,54808.2,55699.5,56591.7,57484.8,58378.9,59273.8,60169.5,61066.1,61963.5,62861.7,63760.6,64660.2,65560.6,66461.6,67363.4,68265.7,69168.7,70072.4,70976.6,71881.4,72786.8,73692.7,74599.2,75506.1,76413.6,77321.6,78230.1,79139.1,80048.5,80958.4,81868.7,82779.4,83690.5,84602.1,85514.0,86426.4,87339.1,88252.1,89165.6,90079.4,90993.5,91908.0,92822.8,93737.9,94653.3,95569.0,96485.1,97401.4,98318.0,99234.9,100152.1,101069.5,101987.2,102905.1,103823.3,104741.8,105660.5,106579.4,107498.5,108417.9,109337.5,110257.3,111177.4,112097.6,113018.0,113938.7,114859.5,115780.6,116701.8,117623.2,118544.8,119466.5,120388.5,121310.6,122232.8,123155.3,124077.9,125000.6,125923.5,126846.6,127769.8,128693.2],
+ O2:[0.0,733.2,1469.6,2209.9,2954.9,3705.2,4461.1,5223.1,5991.3,6765.8,7546.6,8333.8,9127.1,9926.5,10731.6,11542.5,12358.7,13180.1,14006.4,14837.5,15673.1,16512.9,17356.8,18204.5,19055.8,19910.7,20768.8,21630.0,22494.1,23361.1,24230.7,25102.8,25977.3,26854.0,27732.9,28613.9,29496.8,30381.5,31268.0,32156.2,33046.0,33937.3,34830.0,35724.1,36619.6,37516.3,38414.2,39313.3,40213.4,41114.6,42016.9,42920.0,43824.2,44729.2,45635.0,46541.7,47449.2,48357.4,49266.3,50176.0,51086.3,51997.3,52908.8,53821.0,54733.8,55647.1,56561.0,57475.3,58390.2,59305.6,60221.4,61137.7,62054.4,62971.5,63889.0,64807.0,65725.3,66644.0,67563.0,68482.4,69402.1,70322.1,71242.5,72163.2,73084.1,74005.4,74926.9,75848.7,76770.8,77693.1,78615.7,79538.5,80461.5,81384.8,82308.3,83232.0,84156.0,85080.1,86004.4,86928.9,87853.7,88778.6,89703.6,90628.9,91554.3,92479.9,93405.7,94331.6,95257.7,96183.9,97110.3,98036.8,98963.4,99890.2,100817.1,101744.2,102671.4,103598.7,104526.1,105453.7,106381.3,107309.1,108237.0,109165.0,110093.1,111021.3,111949.7,112878.1,113806.6,114735.2,115663.9,116592.7,117521.6,118450.6,119379.6,120308.8,121238.0,122167.3,123096.7,124026.2,124955.7,125885.4,126815.1,127744.8,128674.7,129604.6,130534.6,131464.6,132394.7],
+ CO:[0.0,728.1,1456.7,2186.2,2916.9,3649.2,4383.5,5120.3,5859.9,6602.7,7349.1,8099.3,8853.6,9612.1,10375.1,11142.5,11914.4,12690.9,13472.0,14257.7,15047.8,15842.3,16641.2,17444.3,18251.5,19062.8,19877.9,20696.9,21519.5,22345.7,23175.2,24008.1,24844.2,25683.4,26525.5,27370.4,28218.2,29068.5,29921.4,30776.8,31634.5,32494.5,33356.6,34220.9,35087.2,35955.4,36825.5,37697.4,38571.1,39446.4,40323.3,41201.8,42081.8,42963.2,43846.0,44730.2,45615.6,46502.3,47390.2,48279.3,49169.5,50060.8,50953.1,51846.5,52740.8,53636.1,54532.3,55429.4,56327.3,57226.1,58125.7,59026.1,59927.2,60829.0,61731.6,62634.9,63538.8,64443.4,65348.6,66254.4,67160.8,68067.8,68975.4,69883.5,70792.1,71701.2,72610.9,73521.0,74431.6,75342.7,76254.2,77166.1,78078.5,78991.3,79904.4,80818.0,81732.0,82646.3,83561.0,84476.0,85391.4,86307.2,87223.2,88139.6,89056.3,89973.3,90890.5,91808.1,92726.0,93644.1,94562.5,95481.2,96400.2,97319.3,98238.8,99158.5,100078.4,100998.5,101918.9,102839.5,103760.3,104681.3,105602.5,106523.9,107445.6,108367.4,109289.4,110211.6,111134.0,112056.5,112979.3,113902.2,114825.3,115748.5,116671.9,117595.4,118519.2,119443.0,120367.0,121291.2,122215.5,123140.0,124064.5,124989.3,125914.1,126839.1,127764.2,128689.5,129614.8],
+ H2:[0.0,727.5,1455.0,2182.6,2910.1,3637.7,4365.3,5093.0,5820.9,6548.9,7277.3,8006.0,8735.3,9465.3,10196.0,10927.6,11660.4,12394.5,13129.9,13867.0,14605.9,15346.6,16089.4,16834.4,17581.7,18331.5,19083.8,19838.7,20596.3,21356.7,22120.0,22886.2,23655.3,24427.4,25202.4,25980.5,26761.6,27545.8,28332.9,29123.0,29916.2,30712.3,31511.3,32313.2,33118.1,33925.7,34736.2,35549.4,36365.4,37184.0,38005.3,38829.2,39655.6,40484.5,41315.9,42149.7,42985.8,43824.2,44665.0,45507.9,46353.0,47200.3,48049.6,48901.0,49754.3,50609.6,51466.9,52325.9,53186.9,54049.6,54914.0,55780.1,56648.0,57517.4,58388.5,59261.1,60135.2,61010.8,61887.9,62766.4,63646.3,64527.5,65410.1,66294.0,67179.1,68065.5,68953.1,69841.9,70731.9,71623.0,72515.2,73408.5,74302.9,75198.3,76094.8,76992.2,77890.6,78790.0,79690.3,80591.5,81493.6,82396.6,83300.4,84205.1,85110.6,86016.9,86924.1,87831.9,88740.6,89650.0,90560.1,91470.9,92382.4,93294.7,94207.5,95121.1,96035.3,96950.1,97865.5,98781.6,99698.2,100615.5,101533.3,102451.7,103370.6,104290.1,105210.1,106130.6,107051.6,107973.2,108895.2,109817.7,110740.7,111664.2,112588.1,113512.5,114437.3,115362.6,116288.2,117214.3,118140.9,119067.8,119995.1,120922.8,121850.9,122779.4,123708.2,124637.4,125567.0],
+ CO2:[0.0,913.0,1854.5,2823.0,3817.0,4835.2,5876.1,6938.5,8021.3,9123.5,10244.0,11382.0,12536.6,13707.1,14892.6,16092.5,17306.2,18533.1,19772.4,21023.8,22286.5,23560.3,24844.4,26138.5,27442.2,28755.0,30076.5,31406.3,32744.1,34089.4,35442.1,36801.6,38167.9,39540.5,40919.2,42303.7,43693.8,45089.2,46489.8,47895.3,49305.4,50720.1,52139.1,53562.2,54989.3,56420.2,57854.8,59293.0,60734.5,62179.2,63627.1,65078.0,66531.8,67988.4,69447.7,70909.6,72374.0,73840.7,75309.8,76781.1,78254.6,79730.2,81207.8,82687.3,84168.7,85651.9,87136.8,88623.5,90111.8,91601.7,93093.1,94586.0,96080.4,97576.1,99073.2,100571.6,102071.3,103572.2,105074.3,106577.6,108081.9,109587.4,111094.0,112601.5,114110.1,115619.7,117130.2,118641.6,120153.9,121667.1,123181.1,124696.0,126211.6,127728.1,129245.3,130763.2,132281.9,133801.2,135321.3,136842.0,138363.3,139885.3,141408.0,142931.2,144455.0,145979.4,147504.3,149029.8,150555.9,152082.4,153609.5,155137.1,156665.1,158193.6,159722.6,161252.1,162782.0,164312.3,165843.1,167374.3,168905.8,170437.8,171970.2,173502.9,175036.1,176569.5,178103.4,179637.6,181172.1,182707.0,184242.2,185777.8,187313.6,188849.8,190386.2,191923.0,193460.0,194997.4,196535.0,198072.9,199611.1,201149.5,202688.2,204227.1,205766.3,207305.8,208845.5,210385.4,211925.6],
+ H2O:[0.0,836.2,1675.2,2517.8,3364.6,4216.3,5073.4,5936.3,6805.4,7681.0,8563.1,9452.1,10347.9,11250.8,12160.7,13077.9,14002.2,14933.9,15872.9,16819.4,17773.4,18734.9,19704.0,20680.7,21665.0,22657.0,23656.7,24664.1,25679.1,26701.8,27732.1,28770.0,29815.5,30868.4,31928.7,32996.4,34071.3,35153.4,36242.6,37338.8,38441.9,39551.7,40668.3,41791.4,42920.9,44056.8,45198.9,46347.0,47501.2,48661.2,49827.0,50998.4,52175.3,53357.6,54545.2,55737.9,56935.7,58138.4,59345.9,60558.2,61775.0,62996.4,64222.2,65452.3,66686.5,67924.9,69167.3,70413.6,71663.8,72917.6,74175.2,75436.3,76700.9,77968.8,79240.1,80514.7,81792.4,83073.2,84357.1,85643.9,86933.6,88226.1,89521.4,90819.4,92120.0,93423.2,94728.9,96037.1,97347.7,98660.6,99975.8,101293.3,102613.0,103934.8,105258.8,106584.8,107912.8,109242.8,110574.7,111908.5,113244.1,114581.6,115920.8,117261.8,118604.4,119948.7,121294.7,122642.2,123991.3,125341.9,126694.1,128047.7,129402.7,130759.1,132117.0,133476.1,134836.6,136198.4,137561.5,138925.9,140291.4,141658.2,143026.1,144395.2,145765.4,147136.8,148509.2,149882.8,151257.3,152632.9,154009.5,155387.2,156765.8,158145.3,159525.8,160907.2,162289.5,163672.8,165056.9,166441.8,167827.6,169214.3,170601.7,171990.0,173379.1,174768.9,176159.5,177550.8,178942.9]
+};
+const RNASA=8.3145;
+function nasaMeanCpM(gas,T1,T2){ // средняя молярная cp, Дж/(моль·К), точный интеграл H(T)
+ const a=Math.max(T1,SPEC_T[0]),b=Math.min(Math.max(T2,a+1),SPEC_T[SPEC_T.length-1]);
+ const H=T=>{const k=(T-SPEC_T[0])/25;const i=Math.min(Math.max(Math.floor(k),0),SPEC_T.length-2);const f=k-i;return SPEC_H[gas][i]+f*(SPEC_H[gas][i+1]-SPEC_H[gas][i]);};
+ return (H(b)-H(a))/(b-a);}
+function nasaMeanCvM(gas,T1,T2){return nasaMeanCpM(gas,T1,T2)-RNASA;}
+function meanCvAirEM(mode,Tk){ // средняя молярная cv воздуха на 0 °C → Tk, кДж/(кмоль·К)
+ if(mode==='tab')return cp2(T_AIR,Tk-273.15)-RNASA;
+ return 0.21*nasaMeanCvM('O2',273.15,Tk)+0.79*nasaMeanCvM('N2',273.15,Tk);}
+function meanCpProdEM(mode,t,pr){ // средняя молярная cp продуктов сгорания на 0 °C → t, кДж/(кмоль·К)
+ const M2=pr.Mco2+pr.Mco+pr.Mh2o+pr.Mn2+pr.Mo2;
+ if(mode==='tab')return (pr.Mco2*cp2(T_CO2,t)+(pr.Mco+pr.Mn2)*cp2(T_N2,t)+pr.Mh2o*cp2(T_H2O,t)+pr.Mo2*cp2(T_O2,t))/M2;
+ const T2=t+273.15;
+ return (pr.Mco2*nasaMeanCpM('CO2',273.15,T2)+(pr.Mco+pr.Mn2)*nasaMeanCpM('N2',273.15,T2)+pr.Mh2o*nasaMeanCpM('H2O',273.15,T2)+pr.Mo2*nasaMeanCpM('O2',273.15,T2))/M2;}
+function g(id){const el=document.getElementById(id);if(!el)return NaN;const v=el.value.replace(',','.');return parseFloat(v);}
+function gs(id){const el=document.getElementById(id);return el?String(el.value||''):'';}
+function fmt(x,d){return isFinite(x)?x.toFixed(d).replace('.',','):'—';}
+function row(nm,val,unit){return '<tr><td>'+nm+'</td><td class="r"><b>'+fmt(val,3)+'</b></td><td>'+unit+'</td></tr>';}
+function block(t,rows){return '<h3>'+t+'</h3><table><tr><th>Величина</th><th>Значение</th><th>Ед.</th></tr>'+rows.join('')+'</table>';}
+
+// ——— Валидация полей ———
+const RANGES={Ne:[5,5000],n:[300,7000],i:[1,24],phi:[0.7,1],xi:[0.5,1],etaMex:[0.3,0.95],Kreal:[0.5,1.2],pi:[1,4],eps:[8,25],lam:[1,4],n1:[1.2,1.45],n2:[1.15,1.45],tau:[2,4],
+ C:[0.5,0.95],H:[0,0.3],O:[0,0.3],Qn:[30000,50000],alpha:[0.5,3],P0:[0.5,2],T0:[200,350],m:[1,2],dTohl:[0,200],Tr:[400,1100],dT:[0,40],PaK:[0.5,1.2],PrK:[0.5,2],e:[0.7,1.8],ck:[0.1,1],hk:[0.4,0.8],
+ pNe:[5,1000],pn:[500,8000],pnc:[1,16],pphi:[0.7,1],pxi:[0.5,1],petaMex:[0.3,0.95],pKreal:[0.5,1.2],peps:[6,12],plam:[2,4],pn1:[1.2,1.45],pn2:[1.15,1.45],ptau:[2,4],
+ pC:[0.5,0.95],pH:[0,0.3],pO:[0,0.3],pQn:[30000,50000],palpha:[0.5,1.3],pP0:[0.5,2],pT0:[200,350],ppi:[1,3],pm:[1,2],pdTohl:[0,200],pTr:[700,1200],pdT:[0,40],pgam:[0,0.2],pPaK:[0.5,1.2],pPrK:[0.5,2],pee:[0.7,1.8],
+ c_p1:[0.1,10],c_T1:[200,1000],c_eps:[3,30],c_lam:[1,5],c_rho:[1,4],c_k:[1,2],c_R:[100,1000],c_cv:[400,1500],
+ ip1:[0.1,100],iT1:[100,2000],ik:[1,2],inp:[0.5,3],iR:[10,1000],icv:[100,2000],
+ kT1:[1,5000],kT2:[0,5000],Rg:[10,1000],cv:[100,2000],p1:[0.1,100],t1:[1,3000],np:[0.5,3]};
+const OPTIONAL=new Set(['iv1','iv2','iT2','ip2','gp','gV','gT','gm','p1','v1','t1','p2','v2']);
+function validate(id){const el=document.getElementById(id);if(!el)return;
+ const s=(el.value||'').trim();
+ if(s===''){el.classList.toggle('err',!OPTIONAL.has(id));return;}
+ const v=parseFloat(s.replace(',','.'));
+ if(!isFinite(v)){el.classList.add('err');return;}
+ const r=RANGES[id];
+ el.classList.toggle('err',!!r&&(v<r[0]||v>r[1]));}
+document.addEventListener('input',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')validate(e.target.id);});
+// ——— Живая подсветка строки подбора числа цилиндров (без пересчёта) ———
+function liveSelCyl(){const el=document.getElementById('i');if(!el)return;
+ const v=Math.round(parseFloat((el.value||'').replace(',','.')));
+ const tbl=document.querySelector('#cyl table');if(!tbl||!isFinite(v))return;
+ tbl.querySelectorAll('tr').forEach(tr=>{const td=tr.querySelector('td');
+  if(td)tr.classList.toggle('sel',parseInt(td.textContent,10)===v);});}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='i')liveSelCyl();});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='i')liveSelCyl();});
+
+// ——— Ядро расчёта дизеля (чистая функция) ———
+function engineDiesel(P){
+ const R={};
+ const Pk=P.pi*P.P0, Pa=P.PaK*Pk, Pr=P.PrK*Pk;
+ const Tk=P.T0*Math.pow(Pk/P.P0,(P.m-1)/P.m), Tk2=Tk-P.dTohl;
+ const L0=(P.C/12+P.H/4-P.O/32)/O2_AIR, M0=P.alpha*L0, M=P.C/12+P.H/2+(P.alpha-0.21)*L0;
+ const dM=P.H/4+P.O/32, mu0=M/M0;
+ const gamma=(Tk2+P.dT)/P.Tr*Pr/(P.eps*Pa-Pr), mu=(mu0+gamma)/(1+gamma);
+ const Ta=(Tk2+P.dT+gamma*P.Tr)/(1+gamma);
+ const etav=(P.eps*Pa-Pr)*Tk2/((P.eps-1)*Pk*(Tk2+P.dT));
+ const Pc=Pa*Math.pow(P.eps,P.n1), Tc=Ta*Math.pow(P.eps,P.n1-1);
+ const hm=P.hm||'lin';
+ const prodM=(()=>{const Mc=(P.alpha<1)?0.42*(1-P.alpha)*L0:0;const Mc2=P.C/12-Mc;const Mh=P.H/2;const Mn=0.79*P.alpha*L0;const Mo=(P.alpha>1)?0.21*(P.alpha-1)*L0:0;return {Mco2:Mc2,Mco:Mc,Mh2o:Mh,Mn2:Mn,Mo2:Mo};})();
+ const Cv1=(hm==='lin')?20.154+1.738e-3*Tc:meanCvAirEM(hm,Tc);
+ const Cp2m=tz=>(hm==='lin')?(8.314+(20.154+0.293/P.alpha)+(15.4+13.185/P.alpha)*1e-4*(tz+273.15)):meanCpProdEM(hm,tz,prodM);
+ const F=tz=>{return P.xi*P.Qn/(mu*(1+gamma)*M0)+((Cv1+8.314*P.lam)*(Tc-273.15)+2270*(P.lam-mu))/mu-Cp2m(tz)*tz;};
+ let warn='';
+ let lo=NaN,hi=NaN;
+ if(F(800)*F(4000)>0){warn='⚠ Уравнение сгорания не имеет решения в диапазоне 800–4000 °C — проверьте ξ, Qн, α.';}
+ else{lo=800;hi=4000;for(let k=0;k<200&&hi-lo>0.1;k++){const mid=(lo+hi)/2;if(F(mid)>0)lo=mid;else hi=mid;}
+  const tz0=(lo+hi)/2;
+  if(tz0<801.5)warn='⚠ tz вышла на нижнюю границу подбора (800 °C) — проверьте исходные данные.';
+  if(tz0>3998.5)warn='⚠ tz вышла на верхнюю границу подбора (4000 °C) — проверьте ξ, Qн, α.';}
+ const tz=(lo+hi)/2, Tz=tz+273.15;
+ const Cp2=(hm==='lin')?(8.314+(20.154+0.293/P.alpha)+(15.4+13.185/P.alpha)*1e-4*Tz):meanCpProdEM(hm,tz,prodM);
+ let tzLin=NaN;
+ if(hm!=='lin'){const Cv1L=20.154+1.738e-3*Tc;
+  const FL=tzL=>P.xi*P.Qn/(mu*(1+gamma)*M0)+((Cv1L+8.314*P.lam)*(Tc-273.15)+2270*(P.lam-mu))/mu-(8.314+(20.154+0.293/P.alpha)+(15.4+13.185/P.alpha)*1e-4*(tzL+273.15))*tzL;
+  if(FL(800)*FL(4000)<=0){let lo2=800,hi2=4000;for(let k=0;k<200&&hi2-lo2>0.1;k++){const mid=(lo2+hi2)/2;if(FL(mid)>0)lo2=mid;else hi2=mid;}tzLin=(lo2+hi2)/2;}}
+ if(hm==='tab'&&tz>1500)warn+=' ⓘ tz выше 1500 °C — табличные средние экстраполируются, надёжнее режим NASA.';
+ const Pz=P.lam*Pc, rho=mu*Tz/(P.lam*Tc), delta=P.eps/rho;
+ const Pb=Pz/Math.pow(delta,P.n2), Tb=Tz/Math.pow(delta,P.n2-1);
+ const PiT=Pc/(P.eps-1)*(P.lam*(rho-1)+P.lam*rho/(P.n2-1)*(1-1/Math.pow(delta,P.n2-1))-1/(P.n1-1)*(1-1/Math.pow(P.eps,P.n1-1)));
+ const Pi=P.phi*PiT;
+ const etai=8.314*Pi*P.alpha*L0*Tk2/(P.Qn*etav*Pk);
+  let etaMexE=P.etaMex, Vh=NaN,D=NaN,S=NaN,cm=NaN,pmBar=NaN;
+ if(P.pmOn){for(let it=0;it<6;it++){const Pe_=etaMexE*Pi;
+   Vh=P.Ne*P.tau/(Pe_*P.n*P.i)*300; D=Math.cbrt(Vh/(S_COEFF*P.e)); S=P.e*D; cm=S/10*P.n/30;
+   pmBar=(P.pmA+P.pmB*cm)*10; etaMexE=Pi/(Pi+pmBar);} }
+ const Pe=etaMexE*Pi, etae=etaMexE*etai;
+ const gi=3600/(etai*P.Qn), ge=3600/(etae*P.Qn), Ni=P.Ne/etaMexE, B=ge*P.Ne;
+ if(!P.pmOn){Vh=P.Ne*P.tau/(Pe*P.n*P.i)*300; D=Math.cbrt(Vh/(S_COEFF*P.e)); S=P.e*D; cm=S/10*P.n/30;}
+ const Nl=P.Ne/(P.i*Vh);
+ return {Pk,Pa,Pr,Tk,Tk2,L0,M0,M,dM,mu0,gamma,mu,Ta,etav,Pc,Tc,Cv1,tz,Tz,Cp2,Pz,rho,delta,Pb,Tb,PiT,Pi,etai,Pe,etae,gi,ge,Ni,B,Vh,D,S,cm,Nl,hm,tzLin,etaMexE,pmBar,warn};
+}
+// ——— Ядро расчёта бензинового (чистая функция) ———
+function enginePetrol(P){
+ const R={};
+ const Pk=P.pi*P.P0, Pa=P.PaK*Pk, Pr=P.PrK*Pk;
+ const Tk=(P.pi>1)?P.T0*Math.pow(Pk/P.P0,(P.m-1)/P.m):P.T0, Tk2=Tk-P.dTohl;
+ const L0=(P.C/12+P.H/4-P.O/32)/O2_AIR, M0=P.alpha*L0;
+ const Mco=(P.alpha<1)?0.42*(1-P.alpha)*L0:0;
+ const Mco2=P.C/12-Mco, Mh2o=P.H/2, Mn2=0.79*P.alpha*L0, M2=Mco2+Mco+Mh2o+Mn2;
+ const dM=Mco/2+P.H/4+P.O/32, mu0=M2/M0, mu=(mu0+P.gam)/(1+P.gam);
+ const Ta=(Tk2+P.dT+P.gam*P.Tr)/(1+P.gam);
+ const etav=(P.eps*Pa-Pr)*Tk2/((P.eps-1)*Pk*(Tk2+P.dT));
+ const Pc=Pa*Math.pow(P.eps,P.n1), Tc=Ta*Math.pow(P.eps,P.n1-1), tc=Tc-273.15;
+ const Cv1=(P.hm==='nasa')?meanCvAirEM('nasa',Tc):20.154+1.738e-3*Tc;
+ const Qn1=P.Qn-283000*Mco;
+ const hmP=P.hm||'tab';
+ const prodMP={Mco2:Mco2,Mco:Mco,Mh2o:Mh2o,Mn2:Mn2,Mo2:0};
+ const Cv2=t=>(hmP==='nasa')?meanCpProdEM('nasa',t,prodMP)-8.314:(Mco2*cp2(T_CO2,t)+Mco*cp2(T_N2,t)+Mh2o*cp2(T_H2O,t)+Mn2*cp2(T_N2,t))/M2-8.314;
+ const RHS=P.xi*Qn1/(M0*(1+P.gam))+(Cv1*tc+P.gam*Cv2(tc)*tc)/(1+P.gam);
+ const F=tz=>mu*Cv2(tz)*tz-RHS;
+ let warn='';
+ let lo=NaN,hi=NaN;
+ if(F(800)*F(3600)>0){warn='⚠ Уравнение сгорания не имеет решения в диапазоне 800–3600 °C — проверьте ξ, Qн, α.';}
+ else{lo=800;hi=3600;for(let k=0;k<200&&hi-lo>0.1;k++){const mid=(lo+hi)/2;if(F(mid)<0)lo=mid;else hi=mid;}
+  const tz0=(lo+hi)/2;
+  if(tz0<801.5)warn='⚠ tz вышла на нижнюю границу подбора (800 °C) — проверьте исходные данные.';
+  if(tz0>3598.5)warn='⚠ tz вышла на верхнюю границу подбора (3600 °C) — проверьте ξ, Qн, α.';}
+ const tz=(lo+hi)/2, Tz=tz+273.15, Cv2z=Cv2(tz);
+ let tzLin=NaN;
+ if(hmP==='nasa'){
+  const Cv1L=20.154+1.738e-3*Tc;
+  const Cv2L=t=>(Mco2*cp2(T_CO2,t)+Mco*cp2(T_N2,t)+Mh2o*cp2(T_H2O,t)+Mn2*cp2(T_N2,t))/M2-8.314;
+  const RHSL=P.xi*Qn1/(M0*(1+P.gam))+(Cv1L*tc+P.gam*Cv2L(tc)*tc)/(1+P.gam);
+  const FL=t=>mu*Cv2L(t)*t-RHSL;
+  if(FL(800)*FL(3600)<=0){let lo2=800,hi2=3600;for(let k=0;k<200&&hi2-lo2>0.1;k++){const mid=(lo2+hi2)/2;if(FL(mid)<0)lo2=mid;else hi2=mid;}tzLin=(lo2+hi2)/2;}
+ }
+ const Pz=P.lam*Pc;
+ const Pb=Pz/Math.pow(P.eps,P.n2), Tb=Tz/Math.pow(P.eps,P.n2-1);
+ const PiT=Pc/(P.eps-1)*(P.lam/(P.n2-1)*(1-1/Math.pow(P.eps,P.n2-1))-1/(P.n1-1)*(1-1/Math.pow(P.eps,P.n1-1)));
+ const Pi=P.phi*PiT;
+ const etai=8.314*Pi*M0*Tk2/(P.Qn*etav*Pk);
+  let etaMexE=P.etaMex, Vh=NaN,D=NaN,S=NaN,cm=NaN,pmBar=NaN;
+ if(P.pmOn){for(let it=0;it<6;it++){const Pe_=etaMexE*Pi;
+   Vh=P.Ne*P.tau/(Pe_*P.n*P.i)*300; D=Math.cbrt(Vh/(S_COEFF*P.e)); S=P.e*D; cm=S/10*P.n/30;
+   pmBar=(P.pmA+P.pmB*cm)*10; etaMexE=Pi/(Pi+pmBar);} }
+ const Pe=etaMexE*Pi, etae=etaMexE*etai;
+ const gi=3600/(etai*P.Qn), ge=3600/(etae*P.Qn), Ni=P.Ne/etaMexE, B=ge*P.Ne;
+ if(!P.pmOn){Vh=P.Ne*P.tau/(Pe*P.n*P.i)*300; D=Math.cbrt(Vh/(S_COEFF*P.e)); S=P.e*D; cm=S/10*P.n/30;}
+ const Nl=P.Ne/(P.i*Vh);
+ return {Pk,Pa,Pr,Tk,Tk2,L0,M0,Mco,Qn1,M2,dM,mu0,mu,Ta,etav,Pc,Tc,tz,Tz,Cv2z,Pz,Pb,Tb,PiT,Pi,etai,Pe,etae,gi,ge,Ni,B,Vh,D,S,cm,Nl,hm:hmP,tzLin,etaMexE,pmBar,warn};
+}
+function readDiesel(){return {Ne:g('Ne'),n:g('n'),i:g('i'),phi:g('phi'),xi:g('xi'),etaMex:g('etaMex'),pi:g('pi'),eps:g('eps'),lam:g('lam'),n1:g('n1'),n2:g('n2'),tau:g('tau'),C:g('C'),H:g('H'),O:g('O'),Qn:g('Qn'),alpha:g('alpha'),P0:g('P0'),T0:g('T0'),m:g('m'),dTohl:g('dTohl'),Tr:g('Tr'),dT:g('dT'),PaK:g('PaK'),PrK:g('PrK'),e:g('e'),ck:g('ck'),hk:g('hk'),Kreal:g('Kreal'),k05:document.getElementById('k05').checked,hm:(gs('hmD')||'lin'),pmOn:document.getElementById('pmD').checked,pmA:g('pmDa'),pmB:g('pmDb')};}
+function readPetrol(){return {Ne:g('pNe'),n:g('pn'),i:g('pnc'),phi:g('pphi'),xi:g('pxi'),etaMex:g('petaMex'),eps:g('peps'),lam:g('plam'),n1:g('pn1'),n2:g('pn2'),tau:g('ptau'),C:g('pC'),H:g('pH'),O:g('pO'),Qn:g('pQn'),alpha:g('palpha'),P0:g('pP0'),T0:g('pT0'),pi:g('ppi'),m:g('pm'),dTohl:g('pdTohl'),Tr:g('pTr'),dT:g('pdT'),gam:g('pgam'),PaK:g('pPaK'),PrK:g('pPrK'),e:g('pee'),Kreal:g('pKreal'),hm:(gs('hmP')||'tab'),pmOn:document.getElementById('pmP').checked,pmA:g('pmPa'),pmB:g('pmPb')};}
+
+// ——— Отрисовка результатов дизеля ———
+// ——— Прогноз реальных показателей + типовой ряд D/S ———
+function realSeriesHtml(R,P,isDiesel){
+ const Kr=(P.Kreal&&P.Kreal>0.01)?P.Kreal:1;
+ const n1=isDiesel?'3.6 ':'', n2=isDiesel?'3.7 ':'';
+ const Ner=P.Ne*Kr, Mer=9550*Ner/P.n, ger=R.ge/Kr;
+ let h=block(n1+'Прогноз реальных показателей (Kреал = '+fmt(Kr,2)+')',[
+  row('Ne реал = Ne·Kреал (покажет стенд)',Ner,'кВт'),
+  row('pe реал',R.Pe*Kr,'бар'),
+  row('Me реал = 9550·Ne реал/n',Mer,'Н·м'),
+  row('ge реал = ge/Kреал (расход B неизменен)',ger,'кг/(кВт·ч)')]);
+ h+='<p class="note">Kреал учитывает насосные потери, трение и теплоотдачу в стенки, отсутствующие в расчётном цикле (типовые значения: дизель 0,85–0,95; бензин 0,90–0,97). Расход топлива B не меняется, поэтому при Kреал &lt; 1 удельный расход растёт обратной пропорцией. Чтобы гарантировать заданную мощность на стенде, проектируйте на Ne/Kреал — рабочий объём увеличится.</p>';
+ const DR=[60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,140,150,160,180,200,230,260,300];
+ const Dmm=R.D*100; let best=DR[0];
+ DR.forEach(d=>{if(Math.abs(d-Dmm)<Math.abs(best-Dmm))best=d;});
+ const Dtb=best/100, VhT=R.Vh*Math.pow(Dtb/R.D,3), per=R.Pe*R.Vh/VhT, devPc=(per/R.Pe-1)*100;
+ h+=block(n2+'Привязка к типовому ряду D/S',[
+  row('D расчётное',Dmm,'мм'),
+  row('Ближайший типовой D',best,'мм'),
+  row('S = e·D типовой',P.e*best,'мм'),
+  row('Vh при типовом D',VhT,'л (было '+fmt(R.Vh,3)+')'),
+  row('pe при типовом D',per,'бар (изменение '+fmt(devPc,1)+' %)'),
+  row('cm при типовом D',R.cm*Dtb/R.D,'м/с'),
+  row('Nл при типовом D',R.Nl*R.Vh/VhT,'кВт/л')]);
+ if(Math.abs(devPc)>5)h+='<p class="warn">Отклонение pe при типовом размере превышает 5 % — рассмотрите пересмотр числа цилиндров i или оборотов n.</p>';
+ h+='<p class="note">Типовой ряд диаметров: 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 140, 150, 160, 180, 200, 230, 260, 300 мм (принят в отечественном двигателестроении). Сохранено заданное S/D = '+fmt(P.e,2)+'; Ne, n и i остаются по заданию — пересчитываются только следствия размера: Vh, pe, cm, Nл.</p>';
+ return h;
+}
+function renderDiesel(R,P){
+ let html='';
+ html+=block('3.1 Наддув и исходные параметры',[
+  row('Pк = π·P0',R.Pk,'бар'), row('Pa = '+fmt(P.PaK,2)+'·Pк',R.Pa,'бар'),
+  row('Pr = '+fmt(P.PrK,2)+'·Pк',R.Pr,'бар'),
+  row('Tk = T0·(Pк/P0)^((m−1)/m)',R.Tk,'К'), row("Tk' = Tk − ΔTохл",R.Tk2,'К')]);
+ html+=block('3.2 Термохимия и наполнение',[
+  row('L0 (теоретич. воздух)',R.L0,'кмоль/кг'), row('M0 = α·L0',R.M0,'кмоль/кг'),
+  row('M (продукты сгорания)',R.M,'кмоль/кг'), row('ΔM',R.dM,'кмоль/кг'),
+  row('μ0 = M/M0',R.mu0,'–'), row('γ (остаточные газы)',R.gamma,'–'),
+  row('μ (действит. мол. изменение)',R.mu,'–'), row('Ta (начало сжатия)',R.Ta,'К'),
+  row('ηv (коэфф. наполнения)',R.etav,'–')]);
+ html+=block('3.3 Сжатие, сгорание, расширение',[
+  row('Pc = Pa·ε^'+fmt(P.n1,2),R.Pc,'бар'), row('Tc',R.Tc,'К'),
+  row("C′v (сжатие)",R.Cv1,'кДж/(кмоль·К)'),
+  row('tz (подбор из ур. сгорания)',R.tz,'°C'), row('Tz',R.Tz,'К'),
+  row('C″p при Tz',R.Cp2,'кДж/(кмоль·К)'),
+  ...(isFinite(R.tzLin)?[row('tz учебной модели (сравнение)',R.tzLin,'°C'),row('ΔTz (инженерная − учебная)',R.Tz-(R.tzLin+273.15),'К')]:[]),
+  row('Pz = λ·Pc',R.Pz,'бар'), row('ρ = μ·Tz/(λ·Tc)',R.rho,'–'),
+  row('δ = ε/ρ',R.delta,'–'), row('Pb = Pz/δ^'+fmt(P.n2,2),R.Pb,'бар'),
+  row('Tb',R.Tb,'К')]);
+ html+=block('3.4 Показатели двигателя',[
+  row("Pi' (расчётное индикаторное)",R.PiT,'бар'), row('Pi',R.Pi,'бар'),
+  row('ηi',R.etai,'–'), ...(R.pmOn?[row('pм = a+b·cm',R.pmBar,'бар')]:[]), row('Pe = ηмех·Pi',R.Pe,'бар'), row('ηe',R.etae,'–'), ...(R.pmOn?[row('ηмех (модель потерь)',R.etaMexE,'–')]:[]),
+  row('gi',R.gi,'кг/(кВт·ч)'), row('ge',R.ge,'кг/(кВт·ч)'), row('Ni',R.Ni,'кВт'),
+  row('B (часовой расход)',R.B,'кг/ч')]);
+ html+=block('3.5 Размеры цилиндра',[
+  row('Vh (рабочий объём цил.)',R.Vh,'л'),
+  row('D (диаметр)',R.D,'дм = '+fmt(R.D*100,1)+' мм'),
+  row('S (ход поршня)',R.S,'дм = '+fmt(R.S*100,1)+' мм'),
+  row('cm (средняя скорость поршня)',R.cm,'м/с'),
+  row('Nл (литровая мощность)',R.Nl,'кВт/л')]);
+ html+=realSeriesHtml(R,P,true);
+ if(R.warn)html+='<p class="warn">'+R.warn+'</p>';
+ document.getElementById('out').innerHTML=html;
+
+ // ——— Подбор числа цилиндров ———
+ let ct='<h2>Подбор числа цилиндров</h2>';
+ ct+='<table><tr><th>i</th><th>Vh, л</th><th>D, дм (мм)</th><th>S, дм</th><th>cm, м/с</th><th>Nл, кВт/л</th></tr>';
+ for(let ii=4;ii<=16;ii++){
+  const vh=P.Ne*P.tau/(R.Pe*P.n*ii)*300, dd=Math.cbrt(vh/(S_COEFF*P.e)), ss=P.e*dd, cmm=ss/10*P.n/30, nl=P.Ne/(ii*vh);
+  ct+='<tr'+(ii==Math.round(P.i)?' class="sel"':'')+'><td>'+ii+'</td><td class="r">'+fmt(vh,3)+'</td><td class="r">'+fmt(dd,3)+' ('+fmt(dd*100,0)+')</td><td class="r">'+fmt(ss,3)+'</td><td class="r">'+fmt(cmm,2)+'</td><td class="r">'+fmt(nl,1)+'</td></tr>';
+ }
+ ct+='</table><p class="note">Ориентиры: D = 0,9–1,6 дм, cm до 12–13 м/с. Выбранное i подсвечено.</p>';
+ const cylEl=document.getElementById('cyl'); cylEl.innerHTML=ct; cylEl.style.display='';
+
+ // ——— Тепловой баланс ———
+ const Bs=R.B/3600, Q=Bs*P.Qn, Qe=P.Ne;
+ const Dcm=R.D*10; // D в сантиметрах — размерность для формулы охлаждения
+ const Qox=P.ck*P.i*Math.pow(Dcm,1+2*P.hk)*Math.pow(P.n,P.hk)/P.alpha*(P.k05?0.5:1)/1000;
+ const tgg=R.Tb-273.15, t0g=P.T0-273.15;
+ const Mco2=P.C/12, Mh2o=P.H/2, Mo2=(P.alpha-1)*R.L0*0.21, Mn2=0.79*P.alpha*R.L0;
+ const Cpg=(Mco2*cp(T_CO2,tgg)+Mh2o*cp(T_H2O,tgg)+Mo2*cp(T_O2,tgg)+Mn2*cp(T_N2,tgg))/R.M;
+ const Cpair=cp(T_AIR,t0g);
+ const Qg=Bs*(Mco2*cp(T_CO2,tgg)*tgg+Mh2o*cp(T_H2O,tgg)*tgg+Mo2*cp(T_O2,tgg)*tgg+Mn2*cp(T_N2,tgg)*tgg-R.M0*Cpair*t0g);
+ const Qost=Q-Qe-Qox-Qg;
+ const pc=x=>fmt(x/Q*100,2)+' %';
+ let hb='<h2>Тепловой баланс</h2>';
+ hb+='<table><tr><th>Статья</th><th>Обозн.</th><th>кДж/с</th><th>%</th></tr>';
+ hb+='<tr><td>Располагаемая теплота (B·Qн/3600)</td><td>Q</td><td class="r">'+fmt(Q,2)+'</td><td>100</td></tr>';
+ hb+='<tr><td>Полезная работа (Ne в кВт = Qe в кДж/с)</td><td>Qe</td><td class="r">'+fmt(Qe,2)+'</td><td class="r">'+pc(Qe)+'</td></tr>';
+ hb+='<tr><td>Потери с охлаждением (c='+fmt(P.ck,2)+', h='+fmt(P.hk,2)+(P.k05?', ×0,5':'')+')</td><td>Qохл</td><td class="r">'+fmt(Qox,2)+'</td><td class="r">'+pc(Qox)+'</td></tr>';
+ hb+='<tr><td>Потери с отработавшими газами (C″p смеси при tг='+fmt(tgg,1)+'°C = '+fmt(Cpg,2)+')</td><td>Qг</td><td class="r">'+fmt(Qg,2)+'</td><td class="r">'+pc(Qg)+'</td></tr>';
+ hb+='<tr><td>Остаточный член баланса</td><td>Qост</td><td class="r">'+fmt(Qost,2)+'</td><td class="r">'+pc(Qost)+'</td></tr>';
+ hb+='<tr><td><b>Сумма</b></td><td></td><td class="r"><b>'+fmt(Qe+Qox+Qg+Qost,2)+'</b></td><td class="r"><b>'+fmt((Qe+Qox+Qg+Qost)/Q*100,2)+' %</b></td></tr></table>';
+ hb+='<p class="note">Теплоёмкость смеси продуктов сгорания считается по компонентам (CO₂, H₂O, O₂, N₂) с интерполяцией по таблицам приложения; tг = Tb − 273. Галочка «×0,5» включает множитель из методички УГНТУ; в классической формуле Колчина–Демидовича его нет.</p>';
+ if(tgg>1499)hb+='<p class="warn">⚠ tг = '+fmt(tgg,1)+' °C выходит за диапазон таблиц теплоёмкостей (0–1500 °C), интерполяция продолжена экстраполяцией — результат Qг ориентировочный.</p>';
+  hb+='<canvas id="hbdCv" width="720" height="300"></canvas><button onclick="TC.savePng(\'hbdCv\')">Скачать PNG схемы</button>';
+ document.getElementById('hb').innerHTML=hb;
+ drawHBScheme('hbdCv',Q,Qe,Qox,Qg,Qost);
+
+ // ——— Диаграмма ———
+ const Vc0=R.Vh/(P.eps-1), Va0=Vc0+R.Vh, Vz0=R.rho*Vc0;
+ const pts=[['a',Va0,R.Pa]];
+ [0.75,0.5,1/3].forEach(fr=>{const Vx=fr*Va0;pts.push([fmt(Vx,3),Vx,R.Pa*Math.pow(Va0/Vx,P.n1)]);});
+ pts.push(['c',Vc0,R.Pc],["z'",Vc0,R.Pz],['z',Vz0,R.Pz]);
+ [1/3,0.5,0.75].forEach(fr=>{const Vx=fr*Va0;pts.push([fmt(Vx,3),Vx,R.Pz*Math.pow(Vz0/Vx,P.n2)]);});
+ pts.push(['в',Va0,R.Pb],['г',Vc0,R.Pr]);
+ let dt='<h2>Координаты точек индикаторной диаграммы</h2>';
+ dt+='<table><tr><th>Точка</th><th>V, дм³</th><th>p, бар</th></tr>';
+ pts.forEach(p=>{dt+='<tr><td>'+p[0]+'</td><td class="r">'+fmt(p[1],3)+'</td><td class="r">'+fmt(p[2],3)+'</td></tr>';});
+ dt+='</table><canvas id="pv" width="640" height="420"></canvas><button onclick="TC.savePng(\'pv\')">Скачать PNG</button>'
+ +'\n<div class="note"><b>Как читать диаграмму.</b> a–c — сжатие (политропа n₁): рабочее тело сжимается, растут p и T. '
+ +'c–z′ — изохорный подвод тепла (V=const): мгновенное сгорание, p резко растёт. '
+ +'z′–z — изобарный подвод тепла (p=const): догорание при движении поршня. '
+ +'z–b — расширение (политропа n₂): газы совершают полезную работу. '
+ +'b–г — выпуск: сброс давления до Pr (оранжевая, вверх-влево). '
+ +'г–a — впуск свежего заряда (насосные ходы в индикаторную работу не входят).</div>';
+ document.getElementById('dia').innerHTML=dt;
+ drawPv('pv',P.n1,P.n2,Vc0,Va0,Vz0,R.Pa,R.Pr,R.Pb,R.Pz,R.Pc,R.Pz,R.rho,[[Va0,R.Pa,'a'],[Vc0,R.Pc,'c'],[Vc0,R.Pz,"z'"],[Vz0,R.Pz,'z'],[Va0,R.Pb,'в'],[Vc0,R.Pr,'г']]);
+}
+// ——— Отрисовка результатов бензина ———
+function renderPetrol(R,P){
+ let html='';
+ html+=block('Наполнение и термохимия',[
+  row('Pк = π·P0',R.Pk,'бар'), row('Pa = '+fmt(P.PaK,2)+'·Pк',R.Pa,'бар'),
+  row('Pr = '+fmt(P.PrK,2)+'·Pк',R.Pr,'бар'),
+  row('Tk'+((P.pi>1)?' = T0·(Pк/P0)^((m−1)/m)':' = T0'),R.Tk,'К'),
+  row('L0 (теоретич. воздух)',R.L0,'кмоль/кг'), row('M0 = α·L0',R.M0,'кмоль/кг'),
+  row('CO (неполнота сгорания при α<1)',R.Mco,'кмоль/кг'),
+  row("Qн' = Qн − 283000·M(CO)",R.Qn1,'кДж/кг'),
+  row('ΔHu (неполнота сгорания)',283000*R.Mco,'кДж/кг'),
+  row('M2 (продукты сгорания)',R.M2,'кмоль/кг'), row('ΔM',R.dM,'кмоль/кг'),
+  row('μ0 = M2/M0',R.mu0,'–'), row('γост (принят)',P.gam,'–'),
+  row('μ (действит. мол. изменение)',R.mu,'–'), row('Ta (начало сжатия)',R.Ta,'К'),
+  row('ηv (коэфф. наполнения)',R.etav,'–')]);
+ html+=block('Сжатие, сгорание (V = const), расширение',[
+  row('Pc = Pa·ε^'+fmt(P.n1,2),R.Pc,'бар'), row('Tc',R.Tc,'К'),
+  row('tz (подбор из ур. сгорания)',R.tz,'°C'), row('Tz',R.Tz,'К'),
+  row('C″v смеси при Tz',R.Cv2z,'кДж/(кмоль·К)'),
+  ...(isFinite(R.tzLin)?[row('tz учебной модели (сравнение)',R.tzLin,'°C'),row('ΔTz (инженерная − учебная)',R.Tz-(R.tzLin+273.15),'К')]:[]),
+  row('Pz = λ·Pc',R.Pz,'бар'),
+  (()=>{const lc=R.mu*R.Tz/R.Tc;const dev=(isFinite(lc)&&lc>0&&P.lam>0)?Math.abs(lc-P.lam)/lc*100:NaN;
+   let h='<tr><td>λ из сгорания (V = const) = μ·Tz/Tc</td><td class="r"><b>'+fmt(lc,3)+'</b></td><td>–</td></tr>';
+   if(isFinite(dev)&&dev>10)h+='<tr><td colspan=2 style="color:#b80"><b>Внимание: введённая λ = '+fmt(P.lam,2)+' расходится с λ из сгорания на '+dev.toFixed(0)+' %. При сгорании V = const λ — производная от Tz (λ = μ·Tz/Tc, тип. 3,2–4,2); согласуйте λ с этой строкой, иначе пара Pz–Tz физически несовместна.</b></td></tr>';
+   return h;})(),
+  row('Pb = Pz/ε^'+fmt(P.n2,2),R.Pb,'бар'), row('Tb',R.Tb,'К')]);
+ html+=block('Показатели двигателя',[
+  row("Pi' (расчётное индикаторное)",R.PiT,'бар'), row('Pi',R.Pi,'бар'),
+  row('ηi',R.etai,'–'), ...(R.pmOn?[row('pм = a+b·cm',R.pmBar,'бар')]:[]), row('Pe = ηмех·Pi',R.Pe,'бар'), row('ηe',R.etae,'–'), ...(R.pmOn?[row('ηмех (модель потерь)',R.etaMexE,'–')]:[]),
+  row('gi',R.gi,'кг/(кВт·ч)'), row('ge',R.ge,'кг/(кВт·ч)'), row('Ni',R.Ni,'кВт'),
+  row('B (часовой расход)',R.B,'кг/ч')]);
+ html+=block('Размеры цилиндра',[
+  row('Vh (рабочий объём цил.)',R.Vh,'л'),
+  row('D (диаметр)',R.D,'дм = '+fmt(R.D*100,1)+' мм'),
+  row('S (ход поршня)',R.S,'дм = '+fmt(R.S*100,1)+' мм'),
+  row('cm (средняя скорость поршня)',R.cm,'м/с'),
+  row('Nл (литровая мощность)',R.Nl,'кВт/л')]);
+ html+=realSeriesHtml(R,P,false);
+ if(R.warn)html+='<p class="warn">'+R.warn+'</p>';
+ document.getElementById('pout').innerHTML=html;
+ const Vc0=R.Vh/(P.eps-1), Va0=Vc0+R.Vh;
+ const pts=[['a',Va0,R.Pa]];
+ [0.75,0.5,1/3].forEach(fr=>{const Vx=fr*Va0;pts.push([fmt(Vx,3),Vx,R.Pa*Math.pow(Va0/Vx,P.n1)]);});
+ pts.push(['c',Vc0,R.Pc],['z',Vc0,R.Pz]);
+ [1/3,0.5,0.75].forEach(fr=>{const Vx=fr*Va0;pts.push([fmt(Vx,3),Vx,R.Pz*Math.pow(Vc0/Vx,P.n2)]);});
+ pts.push(['в',Va0,R.Pb],['г',Vc0,R.Pr]);
+ let dt='<h2>Индикаторная диаграмма бензинового двигателя</h2>';
+ dt+='<table><tr><th>Точка</th><th>V, дм³</th><th>p, бар</th></tr>';
+ pts.forEach(p=>{dt+='<tr><td>'+p[0]+'</td><td class="r">'+fmt(p[1],3)+'</td><td class="r">'+fmt(p[2],3)+'</td></tr>';});
+ dt+='</table><canvas id="pvp" width="640" height="420"></canvas><button onclick="TC.savePng(\'pvp\')">Скачать PNG</button>'
+ +'\n<div class="note"><b>Как читать диаграмму.</b> a–c — сжатие (политропа n₁). '
+ +'c–z — подвод тепла при V=const: сгорание у свечи, p скачком растёт (у бензина нет изобарного участка). '
+ +'z–b — расширение (политропа n₂): газы совершают полезную работу. '
+ +'b–г — выпуск: сброс давления до Pr. г–a — впуск свежего заряда (насосные ходы в индикаторную работу не входят).</div>';
+ document.getElementById('pdia').innerHTML=dt;
+ drawPv('pvp',P.n1,P.n2,Vc0,Va0,Vc0,R.Pa,R.Pr,R.Pb,R.Pz,R.Pc,R.Pz,1,
+  [[Va0,R.Pa,'a'],[Vc0,R.Pc,'c'],[Vc0,R.Pz,'z'],[Va0,R.Pb,'в'],[Vc0,R.Pr,'г']]);
+
+ // ——— Тепловой баланс ———
+ const Bs=R.B/3600, Q=Bs*P.Qn, Qe=P.Ne;
+ const Dcm=R.D*10;
+ const Qox=0.45*P.i*Math.pow(Dcm,2.3)*Math.pow(P.n,0.65)/P.alpha/1000;
+ const tgg=R.Tb-273.15, t0g=P.T0-273.15;
+ const mCO2=P.C/12-(R.Mco||0), mH2O=P.H/2, Mo2=(P.alpha>1)?(P.alpha-1)*R.L0*0.21:0, Mn2=0.79*R.M0, mCO=R.Mco||0;
+ const CpG=mCO2*cp(T_CO2,tgg)+mH2O*cp(T_H2O,tgg)+Mo2*cp(T_O2,tgg)+Mn2*cp(T_N2,tgg)+mCO*cp(T_O2,tgg);
+ const Cpair=cp(T_AIR,t0g);
+ const Qg=Bs*(CpG*tgg-R.M0*Cpair*t0g);
+ const Qost=Q-Qe-Qox-Qg;
+ const pc=x=>fmt(x/Q*100,2)+' %';
+ let hbp='<h2>Тепловой баланс</h2>';
+ hbp+='<table><tr><th>Статья</th><th>Обозн.</th><th>кДж/с</th><th>%</th></tr>';
+ hbp+='<tr><td>Располагаемая теплота (B·Qн/3600)</td><td>Q</td><td class="r">'+fmt(Q,2)+'</td><td>100</td></tr>';
+ hbp+='<tr><td>Полезная работа (Ne в кВт = Qe в кДж/с)</td><td>Qe</td><td class="r">'+fmt(Qe,2)+'</td><td class="r">'+pc(Qe)+'</td></tr>';
+ hbp+='<tr><td>Потери с охлаждением (c=0,45; h=0,65)</td><td>Qохл</td><td class="r">'+fmt(Qox,2)+'</td><td class="r">'+pc(Qox)+'</td></tr>';
+ hbp+='<tr><td>Потери с отработавшими газами (Cпг='+fmt(CpG/R.M2,2)+', tг='+fmt(tgg,1)+' °C)</td><td>Qг</td><td class="r">'+fmt(Qg,2)+'</td><td class="r">'+pc(Qg)+'</td></tr>';
+ hbp+='<tr><td>Остаточный член баланса</td><td>Qост</td><td class="r">'+fmt(Qost,2)+'</td><td class="r">'+pc(Qost)+'</td></tr>';
+ hbp+='<tr><td><b>Сумма</b></td><td></td><td class="r"><b>'+fmt(Qe+Qox+Qg+Qost,2)+'</b></td><td class="r"><b>'+fmt((Qe+Qox+Qg+Qost)/Q*100,2)+' %</b></td></tr></table>';
+ hbp+='<p class="note">Методика Колчина–Демидовича: Qохл = c·i·D^(1+2h)·n^h/α (c=0,45; h=0,65 — классические значения, множитель ×0,5 из методички УГНТУ здесь не применяется). Qг считается по компонентам продуктов сгорания; tг = Tb − 273. При α&lt;1 химическая энергия недожога (CO) входит в остаточный член Qост.'+'</p>';
+ if(tgg>1499)hbp+='<p class="warn">⚠ tг = '+fmt(tgg,1)+' °C выходит за диапазон таблиц теплоёмкостей (0–1500 °C), интерполяция продолжена экстраполяцией — результат Qг ориентировочный.</p>';
+ if(Qost<0)hbp+='<p class="warn">⚠ Qост = '+fmt(Qost,2)+' кДж/с &lt; 0: эмпирика охлаждения и расчётная Tb завышают статьи потерь при этих исходных данных — проверьте ξ и α.</p>';
+ hbp+='<canvas id="hbpCv" width="720" height="300"></canvas><button onclick="TC.savePng(\'hbpCv\')">Скачать PNG схемы</button>';
+ document.getElementById('hbP').innerHTML=hbp;
+ drawHBScheme('hbpCv',Q,Qe,Qox,Qg,Qost);
+}
+// ——— Диаграмма: отрисовка + точки для подсказок ———
+function drawPv(id,n1,n2,Vc0,Va0,Vz0,Pa,Pr,Pb,Pz,Pc,Pz2,rho,marks){
+ const c=document.getElementById(id),ctx=c.getContext('2d');
+ const W=c.width,H=c.height,mL=55,mB=40,mT=20,mR=15;
+ const x=v=>mL+(v/Va0)*(W-mL-mR);
+ const ymin=Math.log10(Math.min(Pa,Pr)),ymax=Math.log10(Math.max(Pz2,Pz));
+ const y=p=>H-mB-(Math.log10(p)-ymin)/(ymax-ymin)*(H-mB-mT);
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle='#999';ctx.fillStyle='#333';
+ ctx.beginPath();ctx.moveTo(mL,mT);ctx.lineTo(mL,H-mB);ctx.lineTo(W-mR,H-mB);ctx.stroke();
+ ctx.font='15px Arial';ctx.fillText('V, дм³',W-76,H-8);ctx.save();
+ ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('lg p, бар',0,0);ctx.restore();
+ const line=(arr,st)=>{ctx.beginPath();arr.forEach((p,k)=>k?ctx.lineTo(x(p[0]),y(p[1])):ctx.moveTo(x(p[0]),y(p[1])));ctx.strokeStyle=st;ctx.lineWidth=2.5;ctx.stroke();};
+ const compFull=[];for(let k=0;k<=30;k++){const Vx=Vc0+(Va0-Vc0)*k/30;compFull.push([Vx,Pa*Math.pow(Va0/Vx,n1)]);}
+ const expFull=[];for(let k=0;k<=30;k++){const Vx=Vz0+(Va0-Vz0)*k/30;expFull.push([Vx,Pz*Math.pow(Vz0/Vx,n2)]);}
+ line(compFull,'#1565c0');line(expFull,'#c62828');
+ line([[Vc0,Pc],[Vc0,Pz]],'#444');line([[Vc0,Pz2],[Vz0,Pz2]],'#444');
+ line([[Va0,Pb],[Vc0,Pr]],'#e65100');line([[Vc0,Pr],[Va0,Pa]],'#e65100');
+ const lbl=(txt,px,py,col)=>{ctx.font='bold 14px Arial';ctx.textAlign='left';
+  const w=ctx.measureText(txt).width;
+  px=Math.min(Math.max(px,mL+4),W-mR-w-6);py=Math.min(Math.max(py,mT+18),H-mB-6);
+  ctx.fillStyle='rgba(255,255,255,0.88)';ctx.fillRect(px-4,py-14,w+8,18);
+  ctx.strokeStyle='#b0bec5';ctx.lineWidth=1;ctx.strokeRect(px-4,py-14,w+8,18);
+  ctx.fillStyle=col;ctx.fillText(txt,px,py);};
+ const Vs=Math.sqrt(Va0*Vc0),Ve=Math.sqrt(Math.max(Vz0,Vc0)*Va0);
+ const pCs=Pa*Math.pow(Va0/Vs,n1), pEx=Pz*Math.pow(Vz0/Ve,n2);
+ lbl('сжатие (n₁)',x(Vs)-96,y(pCs)-18,'#1565c0');
+ lbl('расширение (n₂)',x(Ve)+10,y(pEx)+26,'#c62828');
+ const isPet=Vz0<=Vc0*1.0001;
+ lbl('подвод тепла ('+(isPet?'V=const':'V=const, p=const')+')',x(Vc0)+10,y(Math.sqrt(Pc*Pz)),'#5e35b1');
+ const lg=Math.log10;
+ const Vx1=Va0*0.72,Vx2=Va0*0.72;
+ const pExh=Math.pow(10,lg(Pb)+(lg(Pr)-lg(Pb))*(Vx1-Va0)/(Vc0-Va0));
+ const pInt=Math.pow(10,lg(Pr)+(lg(Pa)-lg(Pr))*(Vx2-Vc0)/(Va0-Vc0));
+ lbl('выпуск',x(Vx1)+12,y(pExh)+10,'#e65100');
+ lbl('впуск',x(Vx2)+12,y(pInt)-16,'#e65100');
+ ctx.font='bold 16px Arial';
+ marks.forEach(p=>{ctx.beginPath();ctx.arc(x(p[0]),y(p[1]),4,0,7);ctx.fillStyle='#222';ctx.fill();
+  ctx.fillText(p[2],x(p[0])+6,y(p[1])-6);});
+}
+// ——— Подсказка на диаграмме ———
+const tt=document.createElement('div');tt.className='tt';document.body.appendChild(tt);
+document.addEventListener('mousemove',e=>{
+ const c=e.target;
+ if(c&&c.tagName==='CANVAS'&&c._pts){
+  let best=null,bd=16;
+  c._pts.forEach(q=>{const d=Math.hypot(q.x-e.offsetX,q.y-e.offsetY);if(d<bd){bd=d;best=q;}});
+  if(best){tt.style.display='block';tt.style.left=(e.clientX+12)+'px';tt.style.top=(e.clientY+12)+'px';
+   tt.textContent=best.lab+': V = '+fmt(best.v,3)+' дм³, p = '+fmt(best.p,2)+' бар';}
+  else tt.style.display='none';
+ }else tt.style.display='none';
+});
+function savePng(id){const c=document.getElementById(id);if(!c)return;
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='diagramma_'+id+'.png';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);}
+// ——— Схема теплового баланса (классический вид) ———
+function drawHBScheme(id,Q,Qe,Qox,Qg,Qost){
+ const c=document.getElementById(id);if(!c)return;
+ const ctx=c.getContext('2d');const W=c.width,H=c.height;
+ ctx.clearRect(0,0,W,H);
+ if(!isFinite(Q)||!(Q>0)||!isFinite(Qe)||!isFinite(Qox)||!isFinite(Qg)||!isFinite(Qost)){
+  ctx.fillStyle='#78909c';ctx.font='15px Arial';ctx.textAlign='center';
+  ctx.fillText('Выполните расчёт — схема построится автоматически',W/2,H/2);
+  return;}
+ const items=[['Qe','#2e7d32',Qe],['Qохл','#0288d1',Qox],['Qг','#ef6c00',Qg],['Qост','#757575',Qost]];
+ const hint=['полезная работа','потери на охлаждение','потери с газами','неучтённые'];
+ const sum=Qe+Qox+Qg+Qost||1;
+ const x0=44,x1=W-44,y0=64,barH=18,y1=210;
+ ctx.fillStyle='#333';ctx.font='bold 17px Arial';ctx.textAlign='left';
+ ctx.fillText('Схема теплового баланса',x0,24);
+ ctx.font='15px Arial';
+ ctx.fillText('Располагаемая теплота: Q = 100 % ('+fmt(Q,2)+' кДж/с)',x0,y0-14);
+ const minW=84,avail=(x1-x0)-minW*items.length;
+ let xs=x0;const pos=[];
+ items.forEach(it=>{const w=minW+Math.max(0,avail*Math.max(it[2],0)/sum);pos.push([xs,xs+w]);xs+=w;});
+ ctx.strokeStyle='#333';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y0);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x1,y0);ctx.lineTo(x1-11,y0-6);ctx.lineTo(x1-11,y0+6);ctx.closePath();ctx.fillStyle='#333';ctx.fill();
+ ctx.textAlign='center';
+ pos.forEach((p,k)=>{
+  const it=items[k];
+  ctx.fillStyle=it[1];ctx.globalAlpha=0.35;
+  ctx.fillRect(p[0],y0,p[1]-p[0],barH);
+  ctx.globalAlpha=1;
+  const cx=(p[0]+p[1])/2;
+  ctx.strokeStyle=it[1];ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(cx,y0+barH);ctx.lineTo(cx,y1-12);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,y1);ctx.lineTo(cx-6,y1-11);ctx.lineTo(cx+6,y1-11);ctx.closePath();ctx.fillStyle=it[1];ctx.fill();
+  ctx.fillStyle='#222';ctx.font='bold 15px Arial';
+  ctx.fillText(it[0],cx,y1+26);
+  ctx.font='14px Arial';
+  ctx.fillText(fmt(it[2],2)+' кДж/с',cx,y1+44);
+  ctx.fillText(fmt(it[2]/Q*100,2)+' %',cx,y1+62);
+  ctx.fillStyle='#607d8b';ctx.font='12px Arial';
+  ctx.fillText(hint[k],cx,y1+79);
+ });
+}
+// ——— Расчёт дизеля (обёртка) ———
+function calc(){
+ const P=readDiesel();const R=engineDiesel(P);
+ const label=(document.getElementById('dTitle')&&document.getElementById('dTitle').textContent)||'дизель';
+ memSet('Дизель',P,R,label);
+ try{renderDiesel(R,P);}catch(e){alert('Ошибка отрисовки расчёта: '+e.message);}
+}
+// ——— Расчёт бензина (обёртка) ———
+function calcPetrol(){
+ const P=readPetrol();const R=enginePetrol(P);
+ const label=(document.getElementById('pTitle')&&document.getElementById('pTitle').textContent)||'бензин';
+ memSet('Бензин',P,R,label);
+ try{renderPetrol(R,P);}catch(e){alert('Ошибка отрисовки расчёта: '+e.message);}
+}
+// ——— Режимы дизеля ———
+const DPRESETS=[
+ {pi:'1.65',dTohl:'76',alpha:'1.8',PaK:'0.9',PrK:'0.85',Tr:'700',dT:'5',m:'1.6',eps:'15.5',lam:'1.36',n1:'1.37',n2:'1.29',t:'с турбонаддувом'},
+ {pi:'1',dTohl:'0',alpha:'1.5',PaK:'0.87',PrK:'1.15',Tr:'750',dT:'5',m:'1.6',eps:'17',lam:'1.7',n1:'1.37',n2:'1.26',t:'без наддува (типовой)'},
+ {pi:'1',dTohl:'0',alpha:'1.5',PaK:'0.87',PrK:'1.15',Tr:'750',dT:'5',t:'без наддува — свои ε и λ'}];
+function setDMode(k){
+ Object.keys(DPRESETS[k]).forEach(id=>{if(id!=='t'){const el=document.getElementById(id);if(el)el.value=DPRESETS[k][id];}});
+ [0,1,2].forEach(j=>{const b=document.getElementById('bd'+j);if(b)b.classList.toggle('on',j===k);});
+ document.getElementById('dTitle').textContent='Тепловой расчёт дизеля '+DPRESETS[k].t;
+}
+// ——— Режимы бензина ———
+const PPRESETS=[
+ {ppi:'1',pdTohl:'0',palpha:'0.92',pgam:'0.06',pPaK:'0.85',pPrK:'1.15',pTr:'950',pdT:'10',peps:'9.3',plam:'3.5',pn1:'1.36',pn2:'1.25',t:'атмосферный (типовой)'},
+ {ppi:'1.6',pdTohl:'60',palpha:'0.9',pgam:'0.06',pPaK:'0.85',pPrK:'1.15',pTr:'950',pdT:'10',peps:'8.5',plam:'3.5',pn1:'1.36',pn2:'1.25',t:'с наддувом (типовой)'},
+ {ppi:'1',pdTohl:'0',palpha:'0.92',pPaK:'0.85',pPrK:'1.15',pTr:'950',pdT:'10',t:'атмосферный — свои ε и λ'}];
+function setPMode(k){
+ Object.keys(PPRESETS[k]).forEach(id=>{if(id!=='t'){const el=document.getElementById(id);if(el)el.value=PPRESETS[k][id];}});
+ [0,1,2].forEach(j=>{const b=document.getElementById('bp'+j);if(b)b.classList.toggle('on',j===k);});
+ document.getElementById('pTitle').textContent='Тепловой расчёт бензинового двигателя — '+PPRESETS[k].t;
+}
+// ——— Сравнение режимов ———
+// ——— Сравнение и анализ чувствительности (свои панели в каждом блоке) ———
+const CMP_MET=[['Pк, бар','Pk'],['Pc, бар','Pc'],['Pz, бар','Pz'],['Tz, К','Tz'],['ρ','rho'],['Pi, бар','Pi'],['ηi','etai'],['Pe, бар','Pe'],['ge, кг/(кВт·ч)','ge'],['Vh, л','Vh'],['D, дм','D'],['Nл, кВт/л','Nl']];
+const KNAME={Д:'Дизель',Б:'Бензин'};
+const KOUT={Д:['dcmpOut','dsensOut','dsensCv'],Б:['pcmpOut','psensOut','psensCv']};
+function storeCompare(k){
+ const out=document.getElementById(KOUT[k][0]);
+ const cur=memGet(k==='Д'?'d':'b');
+ if(!cur){out.innerHTML='Сначала нажмите «Рассчитать» в этом блоке.';return;}
+ if(k==='Д')window.__savedD=cur;else window.__savedP=cur;
+ out.innerHTML='Зафиксировано: <b>'+cur.label+'</b>. Теперь измените параметры, пересчитайте и нажмите «Сравнить с текущим».';
+}
+function runCompare(k){
+ const out=document.getElementById(KOUT[k][0]);
+ const s=k==='Д'?window.__savedD:window.__savedP;
+ if(!s){out.innerHTML='Сначала зафиксируйте расчёт кнопкой «Запомнить текущий расчёт».';return;}
+ if(!memGet(k==='Д'?'d':'b')){out.innerHTML='Выполните новый расчёт в этом блоке для сравнения.';return;}
+ const R2=k==='Д'?engineDiesel(readDiesel()):enginePetrol(readPetrol());
+ const R1=s.R;
+ let h='<h3>Сравнение: '+s.label+' → текущий</h3><table><tr><th>Величина</th><th>Зафиксировано</th><th>Сейчас</th><th>Δ, %</th></tr>';
+ CMP_MET.forEach(m=>{const a=R1[m[1]],b=R2[m[1]];
+  const d=(isFinite(a)&&isFinite(b)&&a!==0)?((b-a)/Math.abs(a)*100):NaN;
+  const cls=Math.abs(d||0)>2?' class="warn"':'';
+  h+='<tr><td>'+m[0]+'</td><td class="r">'+fmt(a,3)+'</td><td class="r">'+fmt(b,3)+'</td><td'+cls+'>'+((!isFinite(d))?'—':fmt(d,1))+'</td></tr>';});
+ h+='</table>';
+ out.innerHTML=h;
+}
+// ——— Анализ чувствительности (дизель и бензин) ———
+function sensitivity(k){
+ const out=document.getElementById(KOUT[k][1]);
+ if(!window.__last||window.__last.kind!==KNAME[k]){out.innerHTML='Сначала нажмите «Рассчитать» в этом блоке.';return;}
+ const P0=window.__last.P, base=window.__last.R.ge;
+ const vars=[['α ×0,95',{alpha:P0.alpha*0.95}],['α ×1,05',{alpha:P0.alpha*1.05}],
+  ['π ×0,95',{pi:P0.pi*0.95}],['π ×1,05',{pi:P0.pi*1.05}],
+  ['ηмех ×0,95',{etaMex:P0.etaMex*0.95}],['ηмех ×1,05',{etaMex:P0.etaMex*1.05}]];
+ let h='<h3>Влияние ±5 % на удельный расход ge (базовое ge = '+fmt(base,3)+' кг/(кВт·ч))</h3><table><tr><th>Вариант</th><th>ge, кг/(кВт·ч)</th><th>Δge, %</th></tr>';
+ const bars=[];
+ vars.forEach(v=>{
+  const P=Object.assign({},P0,v[1]);
+  const R=k==='Д'?engineDiesel(P):enginePetrol(P);
+  const d=(R.ge-base)/base*100;
+  h+='<tr><td>'+v[0]+'</td><td class="r">'+fmt(R.ge,3)+'</td><td class="r">'+fmt(d,2)+'</td></tr>';
+  bars.push([v[0],d]);});
+ h+='</table>';
+ out.innerHTML=h;
+ const c=document.getElementById(KOUT[k][2]);c.style.display='';
+ const ctx=c.getContext('2d');
+ const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+ ctx.font='12px Arial';ctx.fillText('Δge, %',10,16);
+ const mx=Math.max(1e-9,Math.max.apply(null,bars.map(b=>Math.abs(b[1]))));
+ const x0=70,x1=W-20,yz=H/2,n=bars.length;
+ ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(x0,yz);ctx.lineTo(x1,yz);ctx.stroke();
+ bars.forEach((b,bi)=>{
+  const w=(x1-x0)/n,bw=w-16,x=x0+bi*w+8;
+  const hh=Math.abs(b[1])/mx*(H/2-50);
+  ctx.fillStyle=b[1]>=0?'#c62828':'#1565c0';
+  ctx.fillRect(x,b[1]>=0?yz-hh:yz,bw,hh);
+  ctx.fillStyle='#333';
+  ctx.fillText(b[0],x-4,b[1]>=0?yz-hh-22:yz+hh+16);
+  ctx.fillText(fmt(b[1],2)+'%',x-4,b[1]>=0?yz-hh-8:yz+hh+30);});
+}
+// ——— Идеальный цикл ———
+function calcCycle(){
+ const p1=g('c_p1'),T1=g('c_T1'),eps=g('c_eps'),lam=g('c_lam'),rho=g('c_rho'),k=g('c_k'),R=g('c_R'),cv=g('c_cv');
+ const cpv=cv+R;
+ const v1=R*T1/(p1*BAR), v2=v1/eps, T2=T1*Math.pow(eps,k-1), p2=p1*Math.pow(eps,k);
+ const p3=lam*p2, T3=lam*T2, v3=v2*rho, T4=T3*rho, p4=p3;
+ const delta=eps/rho, v5=v1, p5=p4/Math.pow(delta,k), T5=T4*Math.pow(delta,1-k);
+ const q1=cv*(T3-T2)+cpv*(T4-T3), q2=cv*(T5-T1), w=q1-q2, et=w/q1;
+ const etaA=1-(lam*Math.pow(rho,k)-1)/(Math.pow(eps,k-1)*((lam-1)+k*lam*(rho-1)));
+ const pt=w/v1/BAR;
+ const kchk=1+R/cv;
+ const kw=Math.abs(k-kchk)>0.02?'<p class="warn">⚠ k = '+fmt(k,2)+' не согласован с R и cv: 1 + R/cv = '+fmt(kchk,3)+'. Численный и аналитический КПД разойдутся. Либо задайте k = '+fmt(kchk,3)+', либо cv = R/(k−1) = '+fmt(R/(k-1),1)+' Дж/(кг·К).</p>':'';
+ let out=block('Точки цикла',[
+  row('a: p1, v1, T1',p1,'бар / '+fmt(v1,4)+' м³/кг / '+fmt(T1,1)+' К'),
+  row('c: p2, v2, T2',p2,'бар / '+fmt(v2,4)+' м³/кг / '+fmt(T2,1)+' К'),
+  row('z: p3, T3 (V=const)',p3,'бар / '+fmt(T3,1)+' К'),
+  row("z': p4, v3, T4 (p=const)",p4,'бар / '+fmt(v3,4)+' м³/кг / '+fmt(T4,1)+' К'),
+  row('b: p5, v5, T5',p5,'бар / '+fmt(v5,4)+' м³/кг / '+fmt(T5,1)+' К')]);
+ out+=block('Энергетика цикла',[
+  row('q1 (подведённая)',q1/1000,'кДж/кг'), row('q2 (отведённая)',q2/1000,'кДж/кг'),
+  row('w (работа цикла)',w/1000,'кДж/кг'),
+  row('ηt (численный)',et,'–'), row('ηt (аналитическая формула)',etaA,'–'),
+  row('p_t (среднее давление цикла)',pt,'бар')]);
+ out+=kw;
+ document.getElementById('cout').innerHTML=out;
+}
+// ——— Подстановка параметров идеального цикла из теплового расчёта ———
+function cycleFrom(eng){
+ const L=lastCalc(eng);
+ if(!L){alert('Сначала выполните расчёт '+(eng==='d'?'дизеля':'бензина')+' — потом подставим параметры цикла.');return;}
+ const P=L.P,R=L.R;
+ const lam=+P.lam;
+ const rho=(eng==='d')?(R.Tz/(lam*R.Tc)):(isFinite(R.rho)?R.rho:1);
+ document.getElementById('c_p1').value=fmt(R.Pa,3);
+ document.getElementById('c_T1').value=fmt(R.Ta,1);
+ document.getElementById('c_eps').value=fmt(+P.eps,2);
+ document.getElementById('c_lam').value=fmt(lam,3);
+ document.getElementById('c_rho').value=fmt(rho,3);
+ calcCycle();
+ const c=document.getElementById('cout');
+ c.innerHTML=c.innerHTML+'<p class="note">Подставлено из теплового расчёта '+(eng==='d'?'дизеля':'бензина')+': p1 = Pa, T1 = Ta, ε и λ — из задания, ρ = '+(eng==='d'?'Tz/(λ·Tc)':'1 (сгорание при V = const)')+'. Свойства рабочего тела (k, R, cv) не менялись — при необходимости согласуйте k = 1 + R/cv.</p>';
+}
+// ——— Изопроцессы ———
+function calcIso(){
+ const typ=document.getElementById('itype').value;
+ let p1=g('ip1'),v1=g('iv1'),T1=g('iT1'),p2=g('ip2'),v2=g('iv2'),T2=g('iT2');
+ const k=g('ik'),np=g('inp'),R=g('iR'),cv=g('icv'),cpv=cv+R;
+ if(!isFinite(v1)&&isFinite(p1)&&isFinite(T1))v1=R*T1/(p1*BAR);
+ if(!isFinite(T1)&&isFinite(p1)&&isFinite(v1))T1=p1*BAR*v1/R;
+ if(!isFinite(p1)&&isFinite(v1)&&isFinite(T1))p1=R*T1/(v1*BAR);
+ let out='';
+ if(!isFinite(p1)||!isFinite(v1)||!isFinite(T1)){out='Задайте любые два из p1, v1, T1.';document.getElementById('iout').innerHTML=out;return;}
+ const nn=(typ==='a')?k:(typ==='poly')?np:0;
+ if(typ==='v'){
+  v2=v1;
+  if(isFinite(p2))T2=T1*p2/p1; else if(isFinite(T2))p2=p1*T2/T1; else{out='Задайте p2 или T2.';}
+ }else if(typ==='p'){
+  p2=p1;
+  if(isFinite(v2))T2=T1*v2/v1; else if(isFinite(T2))v2=v1*T2/T1; else{out='Задайте v2 или T2.';}
+ }else if(typ==='t'){
+  T2=T1;
+  if(isFinite(p2))v2=v1*p1/p2; else if(isFinite(v2))p2=p1*v1/v2; else{out='Задайте p2 или v2.';}
+ }else{
+  if(isFinite(p2)){v2=v1*Math.pow(p1/p2,1/nn);T2=T1*Math.pow(v1/v2,nn-1);}
+  else if(isFinite(v2)){T2=T1*Math.pow(v1/v2,nn-1);p2=p1*Math.pow(v1/v2,nn);}
+  else if(isFinite(T2)){v2=v1*Math.pow(T1/T2,1/(nn-1));p2=p1*Math.pow(v1/v2,nn);}
+  else{out='Задайте p2, v2 или T2.';}
+ }
+ if(out===''){
+  let w,du,q,ds;
+  du=cv*(T2-T1);
+  if(typ==='v'){w=0;q=du;ds=cv*Math.log(T2/T1);}
+  else if(typ==='p'){w=p1*BAR*(v2-v1);q=cpv*(T2-T1);ds=cpv*Math.log(T2/T1);}
+  else if(typ==='t'){w=R*T1*Math.log(v2/v1);q=w;du=0;ds=w/T1;}
+  else if(typ==='a'){w=R*(T1-T2)/(k-1);q=0;ds=0;}
+  else{w=R*(T1-T2)/(1-np);q=w+du;ds=cv*Math.log(T2/T1)+R*Math.log(v2/v1);}
+  const kchk2=1+R/cv;
+  if(Math.abs(k-kchk2)>0.02)out+='<p class="warn">⚠ k = '+fmt(k,2)+' не согласован с R и cv: 1 + R/cv = '+fmt(kchk2,3)+'. Работа w (через k и R) и Δu (через cv) не сойдутся в первое начало. Задайте k = '+fmt(kchk2,3)+' или cv = R/(k−1) = '+fmt(R/(k-1),1)+' Дж/(кг·К).</p>';
+  out=block('Состояния и энергии',[
+   row('p1, v1, T1',p1,'бар / '+fmt(v1,4)+' м³/кг / '+fmt(T1,1)+' К'),
+   row('p2, v2, T2',p2,'бар / '+fmt(v2,4)+' м³/кг / '+fmt(T2,1)+' К'),
+   row('w (работа)',w/1000,'кДж/кг'), row('Δu',du/1000,'кДж/кг'),
+   row('q (теплота)',q/1000,'кДж/кг'), row('Δs',ds/1000,'кДж/(кг·К)')]);
+ }
+ document.getElementById('iout').innerHTML=out;
+}
+
+// ——— Подстановка состояний из расчёта ДВС ———
+function memKey(kind){return 'tc_last_'+(kind==='Дизель'?'D':'P');}
+function memSet(kind,P,R,label){
+ const L={kind,P,R,label};
+ if(kind==='Дизель')window.__lastD=L;else window.__lastP=L;
+ try{localStorage.setItem(memKey(kind),JSON.stringify(L));}catch(e){}
+}
+function memGet(eng){
+ const want=(eng==='d')?'Дизель':'Бензин';
+ let L=(want==='Дизель')?window.__lastD:window.__lastP;
+ if(L)return L;
+ try{const s=localStorage.getItem(memKey(want));if(s){L=JSON.parse(s);if(want==='Дизель')window.__lastD=L;else window.__lastP=L;}}catch(e){}
+ return L||null;
+}
+function lastCalc(eng){return memGet(eng);}
+function pointOf(R,P,pt){
+ const n1=(P&&isFinite(P.n1))?+P.n1:1.36, n2=(P&&isFinite(P.n2))?+P.n2:1.25;
+ if(pt==='a')return {p:R.Pa,T:R.Ta,n:n1,p2:R.Pc};
+ if(pt==='z')return {p:R.Pz,T:R.Tz,n:n2,p2:R.Pb};
+ return {p:R.Pb,T:R.Tb,n:n2,p2:NaN};
+}
+function isoFill(eng){
+ const L=lastCalc(eng);
+ if(!L){document.getElementById('iout').innerHTML='Память подстановки пуста — нажмите «Рассчитать» в блоке '+(eng==='d'?'дизеля':'бензина')+'. Подстановка берёт последний выполненный расчёт именно этого блока; он сохраняется и после перезагрузки страницы.';return;}
+ const pt=document.getElementById('isoSrc').value, q=pointOf(L.R,L.P,pt);
+ const set=(id,val)=>{document.getElementById(id).value=(isFinite(val)?fmt(val,4):'');};
+ set('ip1',q.p); set('iT1',q.T); set('iv1','');
+ set('iR',287); set('icv',718); set('ik',1.4);
+ set('inp',q.n);
+ set('ip2',q.p2); set('iv2',''); set('iT2','');
+ const pn={a:'конец сжатия (a)',z:'конец сгорания (z)',b:'конец расширения (b)'}[pt];
+ document.getElementById('iout').innerHTML='Подставлено из расчёта «'+L.label+'»: '+pn+' — p1 = '+fmt(q.p,3)+' бар, T1 = '+fmt(q.T,1)+' К, n = '+fmt(q.n,2)+', задано p2 = '+(isFinite(q.p2)?fmt(q.p2,3)+' бар':'— заполните вручную')+'. Нажмите «Рассчитать процесс».';
+}
+function polyFill(eng){
+ const L=lastCalc(eng);
+ if(!L){document.getElementById('pout2').innerHTML='Память подстановки пуста — нажмите «Рассчитать» в блоке '+(eng==='d'?'дизеля':'бензина')+'. Подстановка берёт последний выполненный расчёт именно этого блока; он сохраняется и после перезагрузки страницы.';return;}
+ const pt=document.getElementById('polySrc').value, q=pointOf(L.R,L.P,pt);
+ const set=(id,val)=>{document.getElementById(id).value=(isFinite(val)?fmt(val,4):'');};
+ set('p1',q.p); set('t1',q.T); set('v1','');
+ set('Rg',287); set('cv',718);
+ set('np',q.n);
+ set('p2',q.p2); set('v2','');
+ const pn={a:'сжатие a → c (политропа n1)',z:'расширение z → b (политропа n2)',b:'конец расширения (b)'}[pt];
+ document.getElementById('pout2').innerHTML='Подставлено из расчёта «'+L.label+'»: '+pn+' — p1 = '+fmt(q.p,3)+' бар, T1 = '+fmt(q.T,1)+' К, n = '+fmt(q.n,2)+', p2 = '+(isFinite(q.p2)?fmt(q.p2,3)+' бар':'— задайте самостоятельно')+'. Нажмите «Рассчитать».';
+}
+// ——— Карно ———
+function calcCarnot(){
+ const T1=g('kT1'),T2=g('kT2');
+ if(!(T1>T2>0)){document.getElementById('kout').innerHTML='Нужно T1 &gt; T2 &gt; 0.';return;}
+ const eta=1-T2/T1, ex=T2/(T1-T2), etn=T1/(T1-T2);
+ document.getElementById('kout').innerHTML=block('Цикл Карно',[
+  row('η (КПД) = 1 − T2/T1',eta,'–'), row('ε (холодильный коэфф.)',ex,'–'),
+  row('μ (теплонасосный коэфф.)',etn,'–')]);
+}
+// ——— Универсальные расчёты ———
+function gasCalc(){
+ let p=g('gp'),V=g('gV'),T=g('gT'),m=g('gm'),mu=g('gmu');
+ const R=8314/mu; if(document.getElementById('gMPa').checked)p*=1e6;
+ const blank=v=>!isFinite(v);
+ let out='';
+ if(blank(p)&&V&&T&&m)p=m*R*T/V;
+ else if(blank(V)&&p&&T&&m)V=m*R*T/p;
+ else if(blank(T)&&p&&V&&m)T=p*V/(m*R);
+ else if(blank(m)&&p&&V&&T)m=p*V/(R*T);
+ else{out='Оставьте пустым ровно одно поле, остальные три заполните.';}
+ if(isFinite(p))out+='p = '+fmt(p/BAR,4)+' бар ('+fmt(p,1)+' Па)<br>';
+ if(isFinite(V))out+='V = '+fmt(V,6)+' м³<br>';
+ if(isFinite(T))out+='T = '+fmt(T,2)+' К<br>';
+ if(isFinite(m))out+='m = '+fmt(m,6)+' кг<br>';
+ out+='<br>R = '+fmt(R,2)+' Дж/(кг·К)';
+ document.getElementById('gout').innerHTML=out;
+}
+function polyCalc(){
+ const p1=g('p1'),t1=g('t1'),np=g('np'),p2=g('p2'),v2in=g('v2'),R=g('Rg'),cv=g('cv');
+ let v1=g('v1'); if(!isFinite(v1)&&isFinite(p1)&&isFinite(t1))v1=R*t1/(p1*BAR);
+ let v2,t2,out='';
+ if(!isFinite(v1)){out='Задайте v1 либо p1 и T1 (v1 будет найдено из pv=RT).';document.getElementById('pout2').innerHTML=out;return;}
+ if(isFinite(p2))v2=v1*Math.pow(p1/p2,1/np);
+ else if(isFinite(v2in))v2=v2in;
+ else{out='Задайте p2 или v2.';document.getElementById('pout2').innerHTML=out;return;}
+ t2=t1*Math.pow(p2*v2/(p1*v1),1);
+ const w=R*(t1-t2)/(1-np);
+ const du=cv*(t2-t1);
+ const q=w+du;
+ out=block('Политропный процесс',[
+  row('v1',v1,'м³/кг'), row('v2',v2,'м³/кг'), row('T2',t2,'К'),
+  row('w (работа)',w/1000,'кДж/кг'), row('Δu',du/1000,'кДж/кг'), row('q',q/1000,'кДж/кг')]);
+ document.getElementById('pout2').innerHTML=out;
+}
+// ——— Экспорт в Word (с диаграммами PNG) ———
+function downloadReport(){
+ const dstr=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'});
+ const outEl=id=>document.getElementById(id);
+ // ——— титульный лист ———
+ let body='<div style="text-align:center;margin:90pt 0 24pt">'
+  +'<p style="font-size:12pt">МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РФ</p>'
+  +'<p style="font-size:12pt">Уфимский государственный нефтяной технический университет<br>филиал в г. Октябрьском</p>'
+  +'<p style="margin-top:60pt;font-size:16pt"><b>ОТЧЁТ</b></p>'
+  +'<p style="font-size:14pt">Тепловой расчёт ДВС и термодинамические расчёты</p>'
+  +'<p style="margin-top:40pt;font-size:12pt">Выполнил: Соловьев Дмитрий Владимирович<br>По материалам калькулятора теплового расчёта ДВС<br>Методика: УГНТУ (Галиуллин, Филимонов) / Колчин–Демидович</p>'
+  +'<p style="margin-top:70pt;font-size:12pt">Дата расчёта: '+dstr+'</p></div>'
+  +'<p style="page-break-before:always"></p>';
+ // ——— исходные данные из полей карточек ———
+ function cardOf(anchorId){const el=outEl(anchorId);return el?el.closest('.card'):null;}
+ function inputsTable(card){
+  if(!card)return '';
+  const rows=[];
+  card.querySelectorAll('input,select').forEach(inp=>{
+   if(inp.type==='checkbox')return;
+   const box=inp.closest('div');
+   const lab=box?box.querySelector('label'):null;
+   if(!lab)return;
+   const val=String(inp.value||'').trim();
+   if(!val)return;
+   rows.push('<tr><td>'+lab.textContent.trim()+'</td><td>'+val+'</td></tr>');
+  });
+  return rows.length?'<table>'+rows.join('')+'</table>':'';
+ }
+ const srcD=inputsTable(cardOf('btnCalc'));
+ const srcP=inputsTable(cardOf('btnPetrol'));
+ const srcG=(function(){const el=outEl('gdPk');return el&&el.closest('.card')?inputsTable(el.closest('.card')):'';})();
+ if(srcD)body+='<h2>Исходные данные: тепловой расчёт дизеля</h2>'+srcD;
+ if(srcP)body+='<h2>Исходные данные: расчёт бензинового двигателя</h2>'+srcP;
+ if(srcG)body+='<h2>Исходные данные: уточнение турбокомпрессора</h2>'+srcG;
+ // ——— секции результатов (в логическом порядке) ———
+ const secs=[
+  ['Тепловой расчёт дизеля: результаты',['out']],
+  ['Тепловой баланс дизеля',['hb']],
+  ['Размеры цилиндра дизеля',['cyl']],
+  ['Индикаторная диаграмма дизеля',['dia']],
+  ['Сравнение вариантов (дизель)',['dcmpOut']],
+  ['Анализ ±5 % (дизель)',['dsensOut','dsensCv']],
+  ['Тепловой расчёт бензинового двигателя',['pout']],
+  ['Тепловой баланс бензина',['hbP']],
+  ['Индикаторная диаграмма бензина',['pdia']],
+  ['Сравнение вариантов (бензин)',['pcmpOut']],
+  ['Анализ ±5 % (бензин)',['psensOut','psensCv']],
+  ['Идеальный цикл',['cout']],
+  ['Изопроцессы и адиабата',['iout']],
+  ['Цикл Карно',['kout']],
+  ['Уравнение состояния идеального газа',['gout']],
+  ['Политропный процесс',['pout2']],
+  ['Свойства газа по таблицам',['gasout']],
+  ['Продукты сгорания топлива',['combout']],
+  ['Смесь газов (произвольный состав)',['mixout']],
+  ['Внешняя скоростная характеристика',['vscout','vscdia']],
+  ['Уточнение турбокомпрессора: результаты',['gdOut']],
+  ['Сгорание по Вибе (пошаговая модель)',['wbOut','wbCvP','wbCvX']],
+  ['T-s диаграмма цикла',['tsOut','tsCv']],
+  ['КШМ: кинематика и силы',['kshmOut','kshmCv']],
+  ['КШМ: силовой расчёт (динамика)',['dynCard']],
+  ['Система охлаждения',['coolCard']],['Оптимизатор (подбор ε/λ/π)',['optCard']],
+  ['Сравнение с двигателем-прототипом',['protoOut']]
+ ];
+ secs.forEach(pr=>{
+  const secHtml=pr[1].map(id=>{
+   const el=outEl(id);
+   if(!el)return '';
+   const hasCv=(el.tagName==='CANVAS')||(el.querySelector?!!el.querySelector('canvas'):false);
+   if(!(el.innerHTML&&el.innerHTML.trim())&&!hasCv)return '';
+   const durls=[];(el.tagName==='CANVAS'?[el]:el.querySelectorAll('canvas')).forEach(cc=>{try{durls.push(cc.toDataURL('image/png'));}catch(e){durls.push('');}});
+   const cl=el.cloneNode(true);
+   cl.querySelectorAll('button,input,select,textarea,svg,script,style,link').forEach(x=>x.remove());
+   ((cl.tagName==='CANVAS')?[cl]:cl.querySelectorAll('canvas')).forEach((cc,ci)=>{
+    try{
+     if(!durls[ci]){cc.remove();return;}
+     const img=document.createElement('img');
+     img.src=durls[ci];
+     img.setAttribute('width',String(Math.min(640,cc.width||600)));
+     img.setAttribute('data-w',String(cc.width||600));
+     img.setAttribute('data-h',String(cc.height||400));
+     cc.replaceWith(img);
+    }catch(e){cc.remove();}
+   });
+   return '<div>'+cl.innerHTML+'</div>';
+  }).join('<br>');
+  if(secHtml.trim())body+='<h2>'+pr[0]+'</h2>'+secHtml;
+ });
+
+ // ====== Сборка настоящего .docx (OOXML-архив, без библиотек) ======
+ const escX=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ function runsOf(node,b,sz){
+  const out=[];
+  node.childNodes.forEach(ch=>{
+   if(ch.nodeType===3){const t=ch.textContent.replace(/\s+/g,' ');if(t)out.push({t:t,b:b?1:0,sz:sz||0});}
+   else if(ch.nodeType===1){
+    const tg=ch.tagName;
+    if(tg==='BR')out.push({br:1});
+    else if(tg==='B'||tg==='STRONG')out.push(...runsOf(ch,1,sz));
+    else out.push(...runsOf(ch,b,sz));
+   }
+  });
+  return out;
+ }
+ function runXML(it){
+  if(it.br)return '<w:r><w:br/></w:r>';
+  let rp='';
+  if(it.b)rp+='<w:b/>';
+  if(it.sz)rp+='<w:sz w:val="'+it.sz+'"/><w:szCs w:val="'+it.sz+'"/>';
+  return '<w:r>'+(rp?'<w:rPr>'+rp+'</w:rPr>':'')+'<w:t xml:space="preserve">'+escX(it.t)+'</w:t></w:r>';
+ }
+ function paraXML(runs,o){
+  o=o||{};const bits=[];
+  if(o.pageBreak)bits.push('<w:pageBreakBefore/>');
+  if(o.before||o.after)bits.push('<w:spacing '+(o.before?'w:before="'+o.before+'" ':'')+'w:after="'+(o.after||120)+'" w:line="276" w:lineRule="auto"/>');
+  if(o.align)bits.push('<w:jc w:val="'+o.align+'"/>');
+  return '<w:p>'+(bits.length?'<w:pPr>'+bits.join('')+'</w:pPr>':'')+runs.map(runXML).join('')+'</w:p>';
+ }
+ let imgN=0;const media=[],imgRels=[];
+ function imageXML(el){
+  const src=el.getAttribute('src')||'';
+  const m=src.match(/^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/);
+  if(!m)return '';
+  imgN++;
+  const rid='rIdI'+imgN;
+  media.push({name:'word/media/image'+imgN+'.png',b64:m[1]});
+  imgRels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+imgN+'.png"/>');
+  let w=parseInt(el.getAttribute('data-w')||el.getAttribute('width')||'600',10)||600;
+  let h=parseInt(el.getAttribute('data-h')||'420',10)||420;
+  if(w>620){h=Math.round(h*620/w);w=620;}
+  const cx=w*9525,cy=h*9525;
+  return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(imgN+10)+'" name="Рисунок'+imgN+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+(imgN+10)+'" name="Рисунок'+imgN+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+ }
+ function tableXML(tbl){
+  const bd='<w:tblBorders>'+'<w:top w:val="single" w:sz="4" w:color="999999"/><w:left w:val="single" w:sz="4" w:color="999999"/><w:bottom w:val="single" w:sz="4" w:color="999999"/><w:right w:val="single" w:sz="4" w:color="999999"/><w:insideH w:val="single" w:sz="4" w:color="999999"/><w:insideV w:val="single" w:sz="4" w:color="999999"/>'+'</w:tblBorders>';
+  let x='<w:tbl><w:tblPr>'+bd+'<w:tblW w:w="0" w:type="auto"/></w:tblPr>';
+  tbl.querySelectorAll('tr').forEach(tr=>{
+   x+='<w:tr>';
+   tr.querySelectorAll('th,td').forEach(td=>{
+    const rs=runsOf(td,td.tagName==='TH'?1:0,0);
+    x+='<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr><w:p>'+(rs.map(runXML).join('')||'<w:r><w:t xml:space="preserve"></w:t></w:r>')+'</w:p></w:tc>';
+   });
+   x+='</w:tr>';
+  });
+  return x+'</w:tbl>'+paraXML([],{after:120});
+ }
+ const root=document.createElement('div');
+ root.innerHTML=body;
+ const blocks=[];
+ const BLOCKTAGS=['TABLE','P','H1','H2','H3','IMG','DIV'];
+ function walk(el){
+  el.childNodes.forEach(ch=>{
+   if(ch.nodeType===3){const t=ch.textContent.replace(/\s+/g,' ').trim();if(t)blocks.push(paraXML(runsOf({childNodes:[ch]},0,0),{}));return;}
+   if(ch.nodeType!==1)return;
+   const tg=ch.tagName;
+   if(tg==='DIV'){
+    let hasBlock=false;
+    ch.childNodes.forEach(c=>{if(c.nodeType===1&&BLOCKTAGS.indexOf(c.tagName)>=0)hasBlock=true;});
+    if(!hasBlock){const rs=runsOf(ch,0,0);if(rs.length)blocks.push(paraXML(rs,{}));}
+    else walk(ch);
+    return;
+   }
+   if(tg==='TABLE'){blocks.push(tableXML(ch));return;}
+   if(tg==='IMG'){const x=imageXML(ch);if(x)blocks.push(x);return;}
+   if(tg==='SPAN'){const rs=runsOf(ch,0,0);if(rs.length)blocks.push(paraXML(rs,{}));return;}
+   const st=ch.getAttribute('style')||'';
+   const pb=/page-break-before/.test(st);
+   const am=st.match(/text-align:\s*(\w+)/);const align=am?am[1]:null;
+   const fs=st.match(/font-size:\s*(\d+(?:\.\d+)?)pt/);const szH=fs?Math.round(parseFloat(fs[1])*2):0;
+   const mt=st.match(/margin-top:\s*(\d+(?:\.\d+)?)pt/);const before=mt?Math.round(parseFloat(mt[1])*20):0;
+   let b=0,sz=0;
+   if(tg==='H1'){b=1;sz=szH||36;}
+   else if(tg==='H2'){b=1;sz=szH||28;}
+   else if(tg==='H3'){b=1;sz=szH||25;}
+   const rs=runsOf(ch,b,sz);
+   if(rs.length||pb)blocks.push(paraXML(rs,{align:align,before:before,after:(tg==='P'?80:160),pageBreak:pb}));
+  });
+ }
+ walk(root);
+ let CRCT=null;
+ function crc32(u){
+  if(!CRCT){CRCT=new Uint32Array(256);for(let n=0;n<256;n++){let x=n;for(let k=0;k<8;k++)x=(x&1)?(0xEDB88320^(x>>>1)):(x>>>1);CRCT[n]=x>>>0;}}
+  let cr=0xFFFFFFFF;for(let i=0;i<u.length;i++)cr=CRCT[(cr^u[i])&255]^(cr>>>8);return (cr^0xFFFFFFFF)>>>0;
+ }
+ function b64u8(b){const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+ function zipOf(files){
+  const te2=new TextEncoder();const dataParts=[],central=[];let off=0;
+  files.forEach(f=>{
+   const nm=te2.encode(f.n);const d=f.u;const crc=crc32(d);const L=nm.length;const sz=d.length;
+   const lh=new Uint8Array(30+L);const lv=new DataView(lh.buffer);
+   lv.setUint32(0,67324752,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
+   lv.setUint32(14,crc,true);lv.setUint32(18,sz,true);lv.setUint32(22,sz,true);lv.setUint16(26,L,true);lv.setUint16(28,0,true);
+   lh.set(nm,30);dataParts.push(lh);dataParts.push(d);
+   const chd=new Uint8Array(46+L);const cv=new DataView(chd.buffer);
+   cv.setUint32(0,33639248,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+   cv.setUint32(16,crc,true);cv.setUint32(20,sz,true);cv.setUint32(24,sz,true);cv.setUint16(28,L,true);
+   cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,off,true);
+   chd.set(nm,46);central.push(chd);
+   off+=30+L+sz;
+  });
+  let cdLen=0;central.forEach(c=>cdLen+=c.length);
+  const eocd=new Uint8Array(22);const ev=new DataView(eocd.buffer);
+  ev.setUint32(0,101010256,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdLen,true);ev.setUint32(16,off,true);
+  const out=new Uint8Array(off+cdLen+22);let p=0;
+  dataParts.forEach(c=>{out.set(c,p);p+=c.length;});
+  central.forEach(c=>{out.set(c,p);p+=c.length;});
+  out.set(eocd,p);
+  return out;
+ }
+ const docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+  +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+  +'<w:body>'+blocks.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701"/></w:sectPr></w:body></w:document>';
+ const relsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+ const docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+imgRels.join('')+'</Relationships>';
+ const stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+ const ctXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+ const te=new TextEncoder();
+ const files=[{n:'[Content_Types].xml',u:te.encode(ctXml)},{n:'_rels/.rels',u:te.encode(relsXml)},{n:'word/document.xml',u:te.encode(docXml)},{n:'word/styles.xml',u:te.encode(stylesXml)},{n:'word/_rels/document.xml.rels',u:te.encode(docRels)}];
+ media.forEach(mm=>files.push({n:mm.name,u:b64u8(mm.b64)}));
+ const zipU8=zipOf(files);
+ const blob=new Blob([zipU8],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='otchet_DVS.docx';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function exportCsv(){
+ const ids=[['out','Тепловой расчёт дизеля'],['hb','Тепловой баланс дизеля'],['cyl','Размеры цилиндра дизеля'],['dcmpOut','Сравнение (дизель)'],['dsensOut','Анализ ±5 % (дизель)'],['pout','Тепловой расчёт бензина'],['hbP','Тепловой баланс бензина'],['pcmpOut','Сравнение (бензин)'],['psensOut','Анализ ±5 % (бензин)'],['cout','Идеальный цикл'],['iout','Изопроцессы'],['kout','Цикл Карно'],['gout','Уравнение состояния'],['pout2','Политропный процесс'],['gasout','Табличные свойства газа'],['combout','Продукты сгорания топлива'],['mixout','Смесь газов'],['dynOut','КШМ: силовой расчёт (динамика)'],['coolCard','Система охлаждения'],['optCard','Оптимизатор (подбор e/lam/pi)'],['vscout','Внешняя скоростная характеристика']];
+ let rows=[];
+ ids.forEach(pr=>{
+  const el=document.getElementById(pr[0]);
+  if(!el||!el.innerHTML.trim())return;
+  el.querySelectorAll('table').forEach((t,ti)=>{
+   rows.push([ti===0?'=== '+pr[1]+' ===':pr[1]+' (продолжение)']);
+   t.querySelectorAll('tr').forEach(tr=>{
+    const cells=[];tr.querySelectorAll('th,td').forEach(td=>cells.push(td.textContent.trim().replace(/\s+/g,' ')));
+    if(cells.length)rows.push(cells);
+   });
+   rows.push(['']);
+  });
+ });
+ if(!rows.length){alert('Сначала выполните расчёты — экспортировать нечего.');return;}
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='raschet_teplotekhnika.csv';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+// ——— Статус кнопок ———
+function busy(id,fn){const b=document.getElementById(id);
+ const scope=b&&b.closest?b.closest('.card'):null;
+ const first=(scope||document).querySelector('input.err');
+ if(first){first.scrollIntoView({behavior:'smooth',block:'center'});try{first.focus();}catch(e){}return;}
+ if(!b){fn();return;}
+ b.disabled=true;const t=b.textContent;b.textContent='Считаю…';
+ setTimeout(()=>{try{fn();}catch(e){alert('Ошибка расчёта: '+(e&&e.message||e));}b.textContent=t;b.disabled=false;},30);}
+// ——— Публичный namespace ———
+
+// ——— Табличные значения: газы и продукты сгорания ———
+const GASTEMP=[0,100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000];
+const GASMU={'O2':32.0,'N2':28.013,'CO':28.011,'CO2':44.011,'H2O':18.016,'SO2':64.066,'air':28.97};
+// Средние мольные теплоёмкости µCp, кДж/(кмоль·К), интервал 0…t °C (учебные таблицы);
+// µCv вычисляется по закону Майера: µCv = µCp − 8,315
+const GASTAB={
+ 'air':[29.073,29.152,29.299,29.521,29.789,30.095,30.405,30.723,31.028,31.321,31.598,31.862,32.109,32.343,32.575,32.774,32.967,33.151,33.319,33.482,33.641],
+ 'O2' :[29.274,29.538,29.931,30.400,30.878,31.334,31.761,32.150,32.502,32.825,33.118,33.386,33.633,33.863,34.076,34.282,34.474,34.658,34.834,35.006,35.169],
+ 'N2' :[29.019,29.048,29.132,29.287,29.500,29.764,30.044,30.341,30.635,30.924,31.196,31.455,31.707,31.941,32.163,32.372,32.565,32.749,32.917,33.080,33.231],
+ 'CO' :[29.123,29.178,29.303,29.517,29.789,30.099,30.425,30.752,31.070,31.376,31.665,31.937,32.192,32.427,32.653,32.858,33.051,33.231,33.402,33.561,33.708],
+ 'CO2':[35.860,38.112,40.059,41.755,43.250,44.573,45.753,46.813,47.763,48.617,49.392,50.099,50.740,51.322,51.858,52.348,52.800,53.218,53.504,53.959,54.290],
+ 'H2O':[33.499,33.741,34.118,34.575,35.090,35.630,36.195,36.789,37.392,38.008,38.619,39.226,39.825,40.407,40.976,41.525,42.056,42.576,43.070,43.539,43.995],
+ 'SO2':[38.85,40.65,42.33,43.88,45.22,46.39,47.35,48.23,48.94,49.61,50.16,50.66,51.08,null,null,null,null,null,null,null,null]
+};
+// Газы со справочными постоянными свойствами (≈25 °C), Дж/(кг·К); контроль: cp − cv = R
+const GASFIX={
+ 'H2'  :{mu:2.016, cp:14300, cv:10175, R:4124},
+ 'He'  :{mu:4.003, cp:5193,  cv:3116,  R:2077},
+ 'Ar'  :{mu:39.948,cp:520,   cv:312,   R:208.1},
+ 'CH4' :{mu:16.043,cp:2225,  cv:1707,  R:518.3},
+ 'NH3' :{mu:17.031,cp:2050,  cv:1562,  R:488.2},
+ 'C2H6':{mu:30.07, cp:1730,  cv:1453,  R:276.5},
+ 'C3H8':{mu:44.097,cp:1630,  cv:1442,  R:188.5},
+ 'C2H4':{mu:28.054,cp:1527,  cv:1231,  R:296.4},
+ 'C2H2':{mu:26.038,cp:1675,  cv:1356,  R:319.3}
+};
+function gasProps(key,t){
+ if(GASFIX[key]){const f=GASFIX[key];
+  return {mu:f.mu,R:f.R,uCp:f.cp/1000*f.mu,uCv:f.cv/1000*f.mu,cp:f.cp,cv:f.cv,k:f.cp/f.cv,tab:false,extrap:false};}
+ const arr=GASTAB[key];
+ if(!arr)return null;
+ const tmax=GASTEMP[GASTEMP.length-1];
+ const extrap=(t<GASTEMP[0])||(t>GASTEMP[GASTEMP.length-1]);
+ let tt=Math.max(GASTEMP[0],Math.min(tmax,t));
+ let i=0;while(i<GASTEMP.length-2&&GASTEMP[i+1]<tt)i++;
+ if(arr[i]===null||arr[i+1]===null)return null;
+ const uCp=arr[i]+(arr[i+1]-arr[i])*(tt-GASTEMP[i])/(GASTEMP[i+1]-GASTEMP[i]);
+ const uCv=uCp-8.315, mu=GASMU[key];
+ return {mu:mu,R:8314/mu,uCp:uCp,uCv:uCv,cp:uCp/mu*1000,cv:uCv/mu*1000,k:uCp/uCv,tab:true,extrap:extrap};
+}
+let __gasProps=null,__combProps=null;
+function calcGasProps(){
+ const key=document.getElementById('gasSel').value, t=g('gasT');
+ if(!isFinite(t)){document.getElementById('gasout').innerHTML='Введите температуру t.';return;}
+ const q=gasProps(key,t);
+ if(!q){if(!GASTAB[key]){document.getElementById('gasout').innerHTML='Выберите газ из списка и повторите расчёт.';return;}let tg=GASTEMP[GASTEMP.length-1];for(let ii=GASTEMP.length-1;ii>=0;ii--){if(GASTAB[key][ii]!==null){tg=GASTEMP[ii];break;}}document.getElementById('gasout').innerHTML='Для «'+key+'» таблица задана в интервале 0…'+fmt(tg,0)+' °C — введите t в этих пределах.';return;}
+ __gasProps={key:key,label:key,t:t,props:q};
+ const gn={'air':'Воздух','O2':'Кислород O₂','N2':'Азот N₂','CO':'Оксид углерода CO','CO2':'Углекислый газ CO₂','H2O':'Водяной пар H₂O','SO2':'Сернистый газ SO₂','H2':'Водород H₂','He':'Гелий He','Ar':'Аргон Ar','CH4':'Метан CH₄','NH3':'Аммиак NH₃','C2H6':'Этан C₂H₆','C3H8':'Пропан C₃H₈','C2H4':'Этилен C₂H₄','C2H2':'Ацетилен C₂H₂'};
+ let h='<h3>'+gn[key]+' — свойства при t = '+fmt(t,0)+' °C</h3><table><tr><th>Величина</th><th>Значение</th></tr>';
+ h+='<tr><td>Молярная масса μ, кг/кмоль</td><td class="r">'+fmt(q.mu,3)+'</td></tr>';
+ h+='<tr><td>R = 8314/μ, Дж/(кг·К)</td><td class="r">'+fmt(q.R,1)+'</td></tr>';
+ h+='<tr><td>µCp, кДж/(кмоль·К)</td><td class="r">'+fmt(q.uCp,3)+'</td></tr>';
+ h+='<tr><td>µCv = µCp − 8,315, кДж/(кмоль·К)</td><td class="r">'+fmt(q.uCv,3)+'</td></tr>';
+ h+='<tr><td>cp, Дж/(кг·К)</td><td class="r">'+fmt(q.cp,1)+'</td></tr>';
+ h+='<tr><td>cv, Дж/(кг·К)</td><td class="r">'+fmt(q.cv,1)+'</td></tr>';
+ h+='<tr><td>k = cp/cv</td><td class="r">'+fmt(q.k,4)+'</td></tr></table>';
+ h+='<p class="note">'+(q.tab?('Средние теплоёмкости в интервале 0…'+fmt(t,0)+' °C (учебные таблицы; для газов — линейная интерполяция).'):'Справочные постоянные свойства (≈25 °C); контроль cp − cv = R выполняется.')+(q.extrap?' <b>Внимание:</b> t вне диапазона таблицы — выполнена экстраполяция по крайним точкам.':'')+'</p>';
+ document.getElementById('gasout').innerHTML=h;
+}
+function gasToIso(){ if(!__gasProps){document.getElementById('gasout').innerHTML+='<br>Сначала рассчитайте свойства газа.';return;}
+ const q=__gasProps.props;
+ document.getElementById('ik').value=fmt(q.k,4);document.getElementById('iR').value=fmt(q.R,1);document.getElementById('icv').value=fmt(q.cv,1);
+ document.getElementById('gasout').innerHTML+='<br>Подставлено в «Изопроцессы»: k, R, cv.';
+}
+function gasToPoly(){ if(!__gasProps){document.getElementById('gasout').innerHTML+='<br>Сначала рассчитайте свойства газа.';return;}
+ const q=__gasProps.props;
+ document.getElementById('Rg').value=fmt(q.R,1);document.getElementById('cv').value=fmt(q.cv,1);
+ document.getElementById('gasout').innerHTML+='<br>Подставлено в «Политропу»: R, cv (показатель политропы n оставлен как задан).';
+}
+function gasToCycle(){ if(!__gasProps){document.getElementById('gasout').innerHTML+='<br>Сначала рассчитайте свойства газа.';return;}
+ const q=__gasProps.props;
+ document.getElementById('c_k').value=fmt(q.k,4);document.getElementById('c_R').value=fmt(q.R,1);document.getElementById('c_cv').value=fmt(q.cv,1);
+ document.getElementById('gasout').innerHTML+='<br>Подставлено в «Идеальный цикл»: k, R, cv.';
+}
+function gasToEq(){ if(!__gasProps){document.getElementById('gasout').innerHTML+='<br>Сначала рассчитайте свойства газа.';return;}
+ document.getElementById('gmu').value=fmt(__gasProps.props.mu,3);
+ document.getElementById('gasout').innerHTML+='<br>Подставлено в «Уравнение состояния»: μ.';
+}
+function combCalc(){
+ const C=g('fbC'),H=g('fbH'),O=g('fbO');
+ const al=g('fbA'),t=g('fbT');
+ if(![C,H,O,al,t].every(isFinite)){document.getElementById('combout').innerHTML='Заполните C, H, O, α и t.';return;}
+ const L0=(C/12+H/4-O/32)/O2_AIR;
+ let Mco2,Mco=0,Mh2o=H/2,Mn2=0.79*al*L0,Mo2=0;
+ if(al<1){Mco=0.42*(1-al)*L0;Mco2=C/12-Mco;}else{Mco2=C/12;Mo2=0.21*(al-1)*L0;}
+ const M2=Mco2+Mco+Mh2o+Mn2+Mo2;
+ const parts=[['CO₂',Mco2,44.011],['CO',Mco,28.011],['H₂O',Mh2o,18.016],['N₂',Mn2,28.013],['O₂',Mo2,32.0]];
+ const muMix=parts.reduce((s,p)=>s+p[1]*p[2],0)/M2, Rmix=8314/muMix;
+ let uCp=0;
+ parts.forEach(p=>{if(p[1]>0){const q=gasProps(p[0].replace('₂','2').replace('₂','2'),t);const key={'CO₂':'CO2','CO':'CO','H₂O':'H2O','N₂':'N2','O₂':'O2'}[p[0]];const q2=gasProps(key,t);if(q2)uCp+=p[1]*q2.uCp;}});
+ const uCpv=uCp/M2, uCvv=uCpv-8.315, kMix=uCpv/uCvv;
+ __combProps={label:'Продукты сгорания (C='+C+', H='+H+', O='+O+', α='+al+')',props:{mu:muMix,R:Rmix,uCp:uCpv,uCv:uCvv,cp:uCpv/muMix*1000,cv:uCvv/muMix*1000,k:kMix,tab:true,extrap:false},t:t};
+ let h='<h3>Продукты сгорания: L₀ и состав (α = '+fmt(al,2)+(al<1?', неполнота сгорания (CO)':', избыток воздуха')+')</h3><table><tr><th>Компонент</th><th>кмоль/кг топлива</th><th>Мольная доля</th><th>Массовая доля</th></tr>';
+ h+='<tr><td>Теоретически необходимый воздух L₀</td><td class="r">'+fmt(L0,4)+'</td><td class="r">—</td><td class="r">—</td></tr>';
+ parts.forEach(p=>{const mf=p[1]/M2, wf=p[1]*p[2]/(parts.reduce((s,q)=>s+q[1]*q[2],0));
+  h+='<tr><td>'+p[0]+'</td><td class="r">'+fmt(p[1],4)+'</td><td class="r">'+fmt(mf*100,2)+' %</td><td class="r">'+fmt(wf*100,2)+' %</td></tr>';});
+ h+='<tr><td><b>Итого M₂</b></td><td class="r">'+fmt(M2,4)+'</td><td class="r">100 %</td><td class="r">100 %</td></tr></table>';
+ h+='<h3>Свойства смеси при t = '+fmt(t,0)+' °C</h3><table><tr><th>Величина</th><th>Значение</th></tr>';
+ h+='<tr><td>μ смеси, кг/кмоль</td><td class="r">'+fmt(muMix,3)+'</td></tr>';
+ h+='<tr><td>R смеси, Дж/(кг·К)</td><td class="r">'+fmt(Rmix,1)+'</td></tr>';
+ h+='<tr><td>(µCp)смеси, кДж/(кмоль·К)</td><td class="r">'+fmt(uCpv,3)+'</td></tr>';
+ h+='<tr><td>(µCv)смеси = (µCp) − 8,315, кДж/(кмоль·К)</td><td class="r">'+fmt(uCvv,3)+'</td></tr>';
+ h+='<tr><td>cp смеси, Дж/(кг·К)</td><td class="r">'+fmt(uCpv/muMix*1000,1)+'</td></tr>';
+ h+='<tr><td>cv смеси, Дж/(кг·К)</td><td class="r">'+fmt(uCvv/muMix*1000,1)+'</td></tr>';
+ h+='<tr><td>k смеси</td><td class="r">'+fmt(kMix,4)+'</td></tr></table>';
+ const metRef=(al<1)?(18.4+2.6*al):(20.2+0.92/al);
+ h+='<p class="note">Для сравнения: формулы методички (Колчин–Демидович) для рабочей смеси дают (µCv) = '+fmt(metRef,2)+' кДж/(кмоль·К) — это свежий заряд при сжатии, а не продукты сгорания при '+fmt(t,0)+' °C: значения относятся к разным состояниям, полное совпадение не ожидается.</p>';
+ document.getElementById('combout').innerHTML=h;
+}
+function fuelFromD(){const L=memGet('d');if(!L){document.getElementById('combout').innerHTML='Сначала выполните расчёт дизеля.';return;}
+ document.getElementById('fbC').value=fmt(L.P.C,4);document.getElementById('fbH').value=fmt(L.P.H,4);document.getElementById('fbO').value=fmt(L.P.O,4);document.getElementById('fbA').value=fmt(L.P.alpha,3);
+ document.getElementById('combout').innerHTML='Топливо перенесено из расчёта «'+L.label+'»: C, H, O, α.';
+}
+function fuelFromP(){const L=memGet('p');if(!L){document.getElementById('combout').innerHTML='Сначала выполните расчёт бензина.';return;}
+ document.getElementById('fbC').value=fmt(L.P.C,4);document.getElementById('fbH').value=fmt(L.P.H,4);document.getElementById('fbO').value=fmt(L.P.O,4);document.getElementById('fbA').value=fmt(L.P.alpha,3);
+ document.getElementById('combout').innerHTML='Топливо перенесено из расчёта «'+L.label+'»: C, H, O, α.';
+}
+// ===== Справочник топлив и Смесь газов (v4.9) =====
+// ===== Этап 1 модернизации: NASA-полиномы cp(T), модель механических потерь pм = a + b·cm (v5.0) =====
+const FUELS=[
+ ['Бензины',[
+  ['Бензин учебный (Колчин–Демидович)',0.855,0.145,0,44000],
+  ['Бензин АИ-92',0.854,0.146,0,43600],
+  ['Бензин АИ-95',0.853,0.147,0,44000],
+  ['Бензин АИ-98',0.851,0.149,0,44400]]],
+ ['Дизтопливо',[
+  ['Дизельное летнее (Л)',0.87,0.126,0.004,42500],
+  ['Дизельное зимнее (З)',0.87,0.126,0.004,42700],
+  ['Дизельное арктическое (А)',0.87,0.126,0.004,42900]]],
+ ['Керосины',[
+  ['Керосин учебный (Колчин–Демидович)',0.856,0.137,0.007,43100],
+  ['Керосин Т-1 (авиационный)',0.859,0.141,0,42900],
+  ['Керосин ТС-1 (реактивный)',0.858,0.142,0,43100]]],
+ ['Газы',[
+  ['Природный газ (метан)',0.75,0.25,0,49500,'Для газового двигателя пересмотрите ε (обычно 9–11) и λ (3–4).'],
+  ['Пропан-бутан СПБТ 50/50',0.823,0.177,0,46000,'Для газового двигателя пересмотрите ε (обычно 9–11) и λ (3–4).']]],
+ ['Спирты',[
+  ['Этанол',0.522,0.130,0.348,26900,'В составе учтён кислород: L0 ≈ 9,1 кг/кг. ε можно повысить (октановое число 109).'],
+  ['Метанол',0.375,0.125,0.500,19900,'В составе учтён кислород: L0 ≈ 6,5 кг/кг.']]
+]];
+let FUELS_FLAT=[];
+FUELS.forEach(gr=>gr[1].forEach((f,fi)=>FUELS_FLAT.push(f)));
+function fuelInit(){
+ const opts=['<option value="-1">— выберите —</option>'];
+ FUELS.forEach(gr=>{
+  opts.push('<optgroup label="'+gr[0]+'">');
+  gr[1].forEach((f,fi)=>{opts.push('<option value="'+FUELS_FLAT.indexOf(f)+'">'+f[0]+' (Qн = '+fmt(f[4],0)+')</option>');});
+  opts.push('</optgroup>');
+ });
+ const h=opts.join('');
+ const d=document.getElementById('fuelSelD'),p=document.getElementById('fuelSelP');
+ if(d)d.innerHTML=h; if(p)p.innerHTML=h;
+}
+function fuelFill(kind){
+ const sel=document.getElementById(kind==='d'?'fuelSelD':'fuelSelP');
+ const note=document.getElementById(kind==='d'?'fuelNoteD':'fuelNoteP');
+ const i=parseInt(sel.value,10);
+ if(!isFinite(i)||i<0){note.innerHTML='Выберите топливо из списка.';return;}
+ const f=FUELS_FLAT[i];
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=String(v);};
+ if(kind==='d'){set('C',f[1]);set('H',f[2]);set('O',f[3]);set('Qn',f[4]);}
+ else{set('pC',f[1]);set('pH',f[2]);set('pO',f[3]);set('pQn',f[4]);}
+ note.innerHTML='Подставлено: «'+f[0]+'» — C = '+fmt(f[1],3)+', H = '+fmt(f[2],3)+', O = '+fmt(f[3],3)+', Qн = '+fmt(f[4],0)+' кДж/кг. Поля остались редактируемыми.'+(f[5]?' '+f[5]:'');
+}
+const MIXGAS=[['air','Воздух'],['O2','Кислород O₂'],['N2','Азот N₂'],['CO','Оксид углерода CO'],['CO2','Углекислый газ CO₂'],['H2O','Водяной пар H₂O'],['SO2','Сернистый газ SO₂'],['H2','Водород H₂'],['He','Гелий He'],['Ar','Аргон Ar'],['CH4','Метан CH₄'],['NH3','Аммиак NH₃'],['C2H6','Этан C₂H₆'],['C3H8','Пропан C₃H₈'],['C2H4','Этилен C₂H₄'],['C2H2','Ацетилен C₂H₂']];
+function mixInit(){
+ const host=document.getElementById('mixRows');if(!host)return;
+ let html='';
+ for(let r=0;r<6;r++){
+  const sel=MIXGAS.map(o=>'<option value="'+o[0]+'"'+((r===0&&o[0]==='air')||(r===1&&o[0]==='N2')?' selected':'')+'>'+o[1]+'</option>').join('');
+  html+='<div class="grid"><div><label>'+(r===0?'Компонент 1':'Компонент '+(r+1))+'</label><select id="mixG'+r+'"'+(r>1?' style="opacity:.75"':'')+'>'+sel+'</select></div><div><label>Доля'+(r===0?' (0…1)':' (пусто = нет)')+'</label><input id="mixX'+r+'" value="'+(r===0?'0.21':r===1?'0.79':'')+'"></div></div>';
+ }
+ host.innerHTML=html;
+}
+let __mixProps=null;
+function mixCalc(){
+ const host=document.getElementById('mixout');
+ const t=g('mixT');
+ if(!isFinite(t)){host.innerHTML='Введите температуру t, °C.';return;}
+ const scheme=document.getElementById('mixScheme').value;
+ const comps=[];let s=0;
+ for(let r=0;r<6;r++){
+  const xs=document.getElementById('mixX'+r).value.trim();
+  if(xs==='')continue;
+  const x=parseFloat(xs.replace(',','.'));
+  if(!isFinite(x)||x<=0){host.innerHTML='Строка '+(r+1)+': доля должна быть положительным числом.';return;}
+  comps.push([document.getElementById('mixG'+r).value,x]);s+=x;
+ }
+ if(comps.length<1){host.innerHTML='Задайте хотя бы один компонент с долей.';return;}
+ if(Math.abs(s-1)>0.001){host.innerHTML='Сумма долей = '+fmt(s,4)+' ≠ 1 (±0,001) — приведите доли к единице.';return;}
+ const q0=gasProps(comps[0][0],t);
+ if(!q0){host.innerHTML='Для компонента «'+comps[0][0]+'» нет табличных данных при t = '+fmt(t,0)+' °C.';return;}
+ let P;
+ if(scheme==='mol'){
+  let mu=0,uCp=0;
+  for(const c of comps){const q=gasProps(c[0],t);if(!q){host.innerHTML='Для компонента «'+c[0]+'» нет табличных данных при t = '+fmt(t,0)+' °C.';return;}mu+=c[1]*q.mu;uCp+=c[1]*q.uCp;}
+  const R=8314/mu,uCv=uCp-8.315,cp=uCp/mu*1000,cv=uCv/mu*1000;
+  P={mu:mu,R:R,uCp:uCp,uCv:uCv,cp:cp,cv:cv,k:cp/cv};
+ }else{
+  let R=0,cp=0,inv=0;
+  for(const c of comps){const q=gasProps(c[0],t);if(!q){host.innerHTML='Для компонента «'+c[0]+'» нет табличных данных при t = '+fmt(t,0)+' °C.';return;}R+=c[1]*q.R;cp+=c[1]*q.cp;inv+=c[1]/q.mu;}
+  const mu=1/inv,cv=cp-R;
+  P={mu:mu,R:R,uCp:cp*mu/1000,uCv:cv*mu/1000,cp:cp,cv:cv,k:cp/cv};
+ }
+ const muArr=comps.map(c=>gasProps(c[0],t).mu);
+ let gOut,rOut;
+ if(scheme==='mol'){rOut=comps.map(c=>c[1]);gOut=comps.map((c,i)=>c[1]*(muArr[i]/P.mu));}
+ else{gOut=comps.map(c=>c[1]);rOut=comps.map((c,i)=>c[1]/muArr[i]*P.mu);}
+ let rows=comps.map((c,i)=>'<tr><td>'+c[0]+'</td><td class="r">'+fmt(gOut[i],4)+'</td><td class="r">'+fmt(rOut[i],4)+'</td><td class="r">'+fmt(muArr[i],3)+'</td><td class="r">'+fmt(gasProps(c[0],t).uCp,3)+'</td></tr>').join('');
+ host.innerHTML='<b>Смесь ('+(scheme==='mol'?'молярные':'массовые')+' доли) при t = '+fmt(t,0)+' °C</b>'+
+  '<table><tr><th>Компонент</th><th>g, масс. доли</th><th>r, мол. доли</th><th>µ, кг/кмоль</th><th>µCp, кДж/(кмоль·К)</th></tr>'+rows+'</table>'+
+  '<p>µ = '+fmt(P.mu,3)+' кг/кмоль; R = '+fmt(P.R,1)+' Дж/(кг·К); µCp = '+fmt(P.uCp,3)+'; µCv = '+fmt(P.uCv,3)+' кДж/(кмоль·К); cp = '+fmt(P.cp,1)+'; cv = '+fmt(P.cv,1)+' Дж/(кг·К); k = '+fmt(P.k,4)+'</p>'+
+  '<p class="note">Свойства смеси вычислены по правилу смешения; кнопки ниже подставляют их как рабочее тело в другие блоки.</p>';
+ __mixProps={label:'Смесь газов ('+comps.map(c=>c[0]+' '+fmt(c[1],3)).join(' + ')+')',props:P,t:t};
+}
+function mixToIso(){ if(!__mixProps){document.getElementById('mixout').innerHTML+='<br>Сначала рассчитайте смесь.';return;}
+ const q=__mixProps.props;
+ document.getElementById('ik').value=fmt(q.k,4);document.getElementById('iR').value=fmt(q.R,1);document.getElementById('icv').value=fmt(q.cv,1);
+ document.getElementById('mixout').innerHTML+='<br>Подставлено в «Изопроцессы»: k, R, cv смеси.';
+}
+function mixToPoly(){ if(!__mixProps){document.getElementById('mixout').innerHTML+='<br>Сначала рассчитайте смесь.';return;}
+ const q=__mixProps.props;
+ document.getElementById('Rg').value=fmt(q.R,1);document.getElementById('cv').value=fmt(q.cv,1);
+ document.getElementById('mixout').innerHTML+='<br>Подставлено в «Политропный процесс»: R, cv смеси.';
+}
+function mixToCycle(){ if(!__mixProps){document.getElementById('mixout').innerHTML+='<br>Сначала рассчитайте смесь.';return;}
+ const q=__mixProps.props;
+ document.getElementById('c_k').value=fmt(q.k,4);document.getElementById('c_R').value=fmt(q.R,1);document.getElementById('c_cv').value=fmt(q.cv,1);
+ document.getElementById('mixout').innerHTML+='<br>Подставлено в «Идеальный цикл»: k, R, cv смеси.';
+}
+function mixToEq(){ if(!__mixProps){document.getElementById('mixout').innerHTML+='<br>Сначала рассчитайте смесь.';return;}
+ document.getElementById('gmu').value=fmt(__mixProps.props.mu,3);
+ document.getElementById('mixout').innerHTML+='<br>Подставлено в «Уравнение состояния»: μ смеси.';
+}
+function combToIso(){ if(!__combProps){document.getElementById('combout').innerHTML+='<br>Сначала рассчитайте продукты сгорания.';return;}
+ const q=__combProps.props;
+ document.getElementById('ik').value=fmt(q.k,4);document.getElementById('iR').value=fmt(q.R,1);document.getElementById('icv').value=fmt(q.cv,1);
+ document.getElementById('combout').innerHTML+='<br>Подставлено в «Изопроцессы»: k, R, cv смеси.';
+}
+function combToPoly(){ if(!__combProps){document.getElementById('combout').innerHTML+='<br>Сначала рассчитайте продукты сгорания.';return;}
+ const q=__combProps.props;
+ document.getElementById('Rg').value=fmt(q.R,1);document.getElementById('cv').value=fmt(q.cv,1);
+ document.getElementById('combout').innerHTML+='<br>Подставлено в «Политропу»: R, cv смеси.';
+}
+function combToCycle(){ if(!__combProps){document.getElementById('combout').innerHTML+='<br>Сначала рассчитайте продукты сгорания.';return;}
+ const q=__combProps.props;
+ document.getElementById('c_k').value=fmt(q.k,4);document.getElementById('c_R').value=fmt(q.R,1);document.getElementById('c_cv').value=fmt(q.cv,1);
+ document.getElementById('combout').innerHTML+='<br>Подставлено в «Идеальный цикл»: k, R, cv смеси.';
+}
+
+// ——— Внешняя скоростная характеристика ———
+function vscFrom(kind){
+ const L=memGet(kind);
+ if(!L){document.getElementById('vscout').innerHTML='Сначала выполните расчёт '+(kind==='d'?'дизеля':'бензина')+' — данные неоткуда взять.';return;}
+ const P=L.P,R=L.R;
+ document.getElementById('vsType').value=(kind==='d')?'d':'p';
+ document.getElementById('vNe').value=fmt(P.Ne,2);
+ document.getElementById('vn').value=fmt(P.n,0);
+ document.getElementById('vi').value=fmt(P.i,0);
+ document.getElementById('vtau').value=fmt(P.tau,0);
+ if(isFinite(R.Vh))document.getElementById('vVh').value=fmt(R.Vh,3);
+ if(isFinite(R.ge))document.getElementById('vge').value=fmt(R.ge*1000,1);
+ document.getElementById('vscout').innerHTML='<p class="note">Данные из расчёта «'+(L.label||'')+'»: тип, Ne, n, i, τ, Vh, ge подставлены. Проверьте и нажмите «Рассчитать характеристику».</p>';
+}
+function vscCalc(){
+ const Ne=g('vNe'),nN=g('vn'),i=g('vi'),tau=g('vtau'),Vh=g('vVh'),geN=g('vge');
+ const typ=document.getElementById('vsType').value;
+ if(![Ne,nN,i,tau,Vh,geN].every(isFinite)||Vh<=0||nN<=0){document.getElementById('vscout').innerHTML='Заполните Ne, n, i, τ, Vh и geN (или возьмите данные кнопкой «Из расчёта…»).';return;}
+ const nmin0=isFinite(g('vnmin'))?g('vnmin'):Math.round(0.2*nN);
+ const nmax0=isFinite(g('vnmax'))?g('vnmax'):Math.round(1.2*nN);
+ const A=(typ==='d')?0.53:1,B=(typ==='d')?1.56:1,C=(typ==='d')?1.09:1;
+ const K1=(typ==='d')?1.55:1.2;
+ let rows='<table><tr><th>n, об/мин</th><th>ω = n/nN</th><th>Ne, кВт</th><th>Me, Н·м</th><th>pe, бар</th><th>ge, г/(кВт·ч)</th><th>GT, кг/ч</th></tr>';
+ const pts=[],N=11;
+ for(let k=0;k<N;k++){
+  const n=Math.round(nmin0+(nmax0-nmin0)*k/(N-1));
+  const w=n/nN;
+  const Nex=Ne*(A*w+B*w*w-C*w*w*w);
+  const Me=9550*Nex/n;
+  const pe=300*tau*Nex/(Vh*i*n);
+  const gex=geN*(K1-K1*w+w*w);
+  const GT=gex*Nex/1000;
+  pts.push({n:n,Ne:Nex,Me:Me,pe:pe,ge:gex,GT:GT});
+  rows+='<tr><td class="r">'+n+'</td><td class="r">'+fmt(w,3)+'</td><td class="r">'+fmt(Nex,2)+'</td><td class="r">'+fmt(Me,1)+'</td><td class="r">'+fmt(pe,3)+'</td><td class="r">'+fmt(gex,1)+'</td><td class="r">'+fmt(GT,2)+'</td></tr>';
+ }
+ rows+='</table>';
+ let MeMax=-1,nM=0,geMin=1e9,nG=0;
+ pts.forEach(p=>{if(p.Me>MeMax){MeMax=p.Me;nM=p.n;}if(p.ge<geMin){geMin=p.ge;nG=p.n;}});
+ const peN=300*tau*Ne/(Vh*i*nN);
+ let out='<h3>Внешняя скоростная характеристика ('+(typ==='d'?'дизель':'бензин')+')</h3>'+rows;
+ out+='<p class="note">В номинале (ω=1): Ne = '+fmt(Ne,2)+' кВт, pe = '+fmt(peN,3)+' бар, Me = '+fmt(9550*Ne/nN,1)+' Н·м. Me max = '+fmt(MeMax,1)+' Н·м при n = '+nM+' об/мин (приспособляемость kM = Me max/Me ном = '+fmt(MeMax/(9550*Ne/nN),3)+'). ge min = '+fmt(geMin,1)+' г/(кВт·ч) при n = '+nG+' об/мин. GT = ge·Ne/1000, кг/ч.</p>';
+ out+='<canvas id="vscdia" width="640" height="360" style="max-width:100%"></canvas>'
+ +'\n<div class="note"><b>Как читать.</b> Ne(n) — по формуле Лейдермана: мощность растёт от nмин к номиналу, затем спадает. '
+ +'Me = 9550·Ne/n — крутящий момент (обратно пропорционален оборотам при данной мощности). '
+ +'ge — удельный эффективный расход, минимум в зоне 0,6–0,9 номинала.</div>';
+ document.getElementById('vscout').innerHTML=out;
+ drawVsc(pts,typ);
+}
+function drawVsc(pts,typ){
+ const cv=document.getElementById('vscdia');if(!cv)return;
+ const ctx=cv.getContext('2d');
+ const W=cv.width,H=cv.height,pad=52;
+ ctx.clearRect(0,0,W,H);
+ ctx.font='15px sans-serif';
+ const nmin=pts[0].n,nmax=pts[pts.length-1].n;
+ const neMax=Math.max.apply(null,pts.map(p=>p.Ne));
+ const meMax=Math.max.apply(null,pts.map(p=>p.Me));
+ const X=n=>pad+(n-nmin)/(nmax-nmin)*(W-2*pad);
+ const YN=v=>H-pad-(v/neMax)*(H-2*pad);
+ const YM=v=>H-pad-(v/meMax)*(H-2*pad);
+ ctx.strokeStyle='#eeeeee';ctx.lineWidth=1;ctx.beginPath();
+ for(let k=0;k<=4;k++){const y=pad+k*(H-2*pad)/4;ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);}
+ ctx.stroke();
+ ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.beginPath();
+ pts.forEach((p,k)=>{const x=X(p.n),y=YN(p.Ne);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+ ctx.stroke();
+ ctx.strokeStyle='#1971c2';ctx.lineWidth=2.5;ctx.beginPath();
+ pts.forEach((p,k)=>{const x=X(p.n),y=YM(p.Me);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+ ctx.stroke();
+ ctx.strokeStyle='#aaaaaa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ ctx.font='bold 17px sans-serif';ctx.textAlign='left';
+ ctx.fillStyle='#e8590c';ctx.fillText('Ne, кВт',pad+6,pad-4);
+ ctx.fillStyle='#1971c2';ctx.fillText('Me, Н·м',W-pad-90,pad-4);
+ ctx.fillStyle='#333333';ctx.font='15px sans-serif';
+ ctx.fillText('n, об/мин',(W-90)/2,H-6);
+ ctx.font='14px sans-serif';
+ ctx.fillText(String(nmin),pad-28,H-14);ctx.fillText(String(nmax),W-pad-30,H-14);
+ ctx.textAlign='left';
+}
+
+const TC={calc:()=>busy('btnCalc',calc),calcPetrol:()=>busy('btnPetrol',calcPetrol),calcCycle,calcIso,calcCarnot,gasCalc,polyCalc,isoFill,cycleFromD:()=>cycleFrom('d'),cycleFromP:()=>cycleFrom('p'),polyFill,downloadReport,exportCsv,setDMode,setPMode,savePng,storeCompare,runCompare,sensitivity,calcGasProps,gasToIso,gasToPoly,gasToCycle,gasToEq,fuelFromD,fuelFromP,combCalc,combToIso,combToPoly,combToCycle,mixCalc,mixInit,mixToIso,mixToPoly,mixToCycle,mixToEq,fuelFill,vscCalc,vscFromD:()=>vscFrom('d'),vscFromP:()=>vscFrom('p')};
+
+// ===== v4.8: T-s диаграмма, КШМ, сравнение с прототипом =====
+function _l48(eng){const L=memGet(eng||'d');return (L&&L.R)?L:null;}
+function _n48(id){const el=document.getElementById(id);return el?parseFloat(String(el.value).replace(',','.')):NaN;}
+function _set48(id,v){const el=document.getElementById(id);if(el)el.value=(v===undefined||v===null)?'':String(v);}
+function _chk48(cond,msg){if(!cond){alert(msg);throw {__stop:true};}}
+
+TC.drawTs=function(){try{
+ const lc=_l48();_chk48(lc,'Сначала выполните тепловой расчёт (дизель или бензин).');
+ const R=lc.R,P=lc.P||{};
+ const Ta=R.Ta,Tc=R.Tc,Tz=R.Tz,Tb=R.Tb;
+ _chk48(Ta&&Tc&&Tz&&Tb,'В расчёте нет точек цикла (Ta, Tc, Tz, Tb).');
+ const cvc=718,Rg=287;
+ const eps=P.eps||R.eps||16,n1=P.n1||1.37,n2=P.n2||1.25;
+ const rho=(R.rho!==undefined&&R.rho!==null)?R.rho:1;
+ const lam=R.lam||(R.Pz&&R.Pc?R.Pz/R.Pc:(rho>1.01?1.8:1));
+ const Tz1=(rho>1.01?lam*Tc:Tz);
+ const va0=1,vc=va0/eps,vz=rho*vc;
+ function vv(T,T0,v0,nn){return v0*Math.pow(T0/T,1/(nn-1));}
+ function sOf(T,v){return (cvc*Math.log(T/Ta)+Rg*Math.log(v/va0))/1000;}
+ const segs=[];let pts=[],N=40;
+ for(let i2=0;i2<=N;i2++){const T=Ta+(Tc-Ta)*i2/N;pts.push([sOf(T,vv(T,Ta,va0,n1)),T]);}
+ pts[N]=[sOf(Tc,vc),Tc];segs.push(pts);pts=[];
+ N=20;
+ for(let i2=0;i2<=N;i2++){const T=Tc+(Tz1-Tc)*i2/N;pts.push([sOf(T,vc),T]);}
+ segs.push(pts);pts=[];
+ if(rho>1.01){for(let i2=0;i2<=N;i2++){const T=Tz1+(Tz-Tz1)*i2/N;pts.push([sOf(T,vc*T/Tz1),T]);}segs.push(pts);pts=[];}
+ N=40;
+ for(let i2=0;i2<=N;i2++){const T=Tz+(Tb-Tz)*i2/N;pts.push([sOf(T,vv(T,Tz,vz,n2)),T]);}
+ segs.push(pts);pts=[];
+ N=20;
+ const vb=vv(Tb,Tz,vz,n2);
+ for(let i2=0;i2<=N;i2++){const f=i2/N;const T=Tb+(Ta-Tb)*f;const v=Math.exp(Math.log(vb)+(Math.log(va0)-Math.log(vb))*f);pts.push([sOf(T,v),T]);}
+ segs.push(pts);
+ const cvn=document.getElementById('tsCv');_chk48(cvn,'Не найден холст T-s.');
+ const ctx=cvn.getContext('2d'),W=cvn.width,H=cvn.height,pad=48;
+ ctx.clearRect(0,0,W,H);
+ let all=[];segs.forEach(function(sg){all=all.concat(sg);});
+ let smin=all[0][0],smax=all[0][0],tmin=all[0][1],tmax=all[0][1];
+ all.forEach(function(p2){smin=Math.min(smin,p2[0]);smax=Math.max(smax,p2[0]);tmin=Math.min(tmin,p2[1]);tmax=Math.max(tmax,p2[1]);});
+ if(smax-smin<1e-9)smax=smin+1;if(tmax-tmin<1e-9)tmax=tmin+1;
+ function X(sv){return pad+(sv-smin)/(smax-smin)*(W-pad-20);}
+ function Y(tv){return H-pad-(tv-tmin)/(tmax-tmin)*(H-pad-20);}
+ ctx.strokeStyle='#e3e3e3';ctx.lineWidth=1;ctx.fillStyle='#555';ctx.font='12px sans-serif';
+ for(let gi=0;gi<=5;gi++){
+  const gx=pad+gi*(W-pad-20)/5;ctx.beginPath();ctx.moveTo(gx,pad-16);ctx.lineTo(gx,H-pad);ctx.stroke();
+  const gy=pad-16+gi*(H-pad-16)/5;ctx.beginPath();ctx.moveTo(pad,gy);ctx.lineTo(W-20,gy);ctx.stroke();
+  const tv=tmax-(tmax-tmin)*gi/5;ctx.fillText(tv.toFixed(0),4,gy+4);
+ }
+ ctx.strokeStyle='#333';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,pad-16);ctx.lineTo(pad,H-pad);ctx.lineTo(W-20,H-pad);ctx.stroke();ctx.lineWidth=1;
+ ctx.fillText('T, К',6,pad-20);ctx.fillText('s, кДж/(кг·К)',W-120,H-14);
+ const cols=['#1a6','#25c','#25c','#e51','#888'];
+ segs.forEach(function(sg,ix){
+  if(rho<=1.01&&ix===2)return;
+  ctx.strokeStyle=cols[ix%cols.length];ctx.lineWidth=2;ctx.beginPath();
+  sg.forEach(function(p2,i2){if(i2)ctx.lineTo(X(p2[0]),Y(p2[1]));else ctx.moveTo(X(p2[0]),Y(p2[1]));});
+  ctx.stroke();ctx.lineWidth=1;
+ });
+ ctx.fillStyle='#000';
+ const marks=[['a',sOf(Ta,va0),Ta],['c',sOf(Tc,vc),Tc]];
+ if(rho>1.01)marks.push(['z\u2032',sOf(Tz1,vc),Tz1]);
+ marks.push(['z',sOf(Tz,vz),Tz],['b',sOf(Tb,vb),Tb]);
+ marks.forEach(function(m2){const x=X(m2[1]),y=Y(m2[2]);ctx.beginPath();ctx.arc(x,y,3.5,0,6.283);ctx.fill();ctx.fillText(m2[0],x+5,y-6);});
+ let dss=(rho>1.01)?(sOf(Tz,vz)-sOf(Tz1,vc)):(sOf(Tz,vc)-sOf(Tc,vc));
+ document.getElementById('tsOut').innerHTML='<p>Точки: Ta='+Ta.toFixed(0)+' К, Tc='+Tc.toFixed(0)+' К'+(rho>1.01?', Tz\u2032='+Tz1.toFixed(0)+' К':'')+', Tz='+Tz.toFixed(0)+' К, Tb='+Tb.toFixed(0)+' К. \u0394s подвода \u2248 '+dss.toFixed(2)+' кДж/(кг\u00b7К).</p>';
+}catch(e){if(e&&e.__stop)return;alert('Ошибка построения T-s: '+e.message);}};
+
+TC.calcKshm=function(){try{
+ const lc=_l48();_chk48(lc,'Сначала выполните тепловой расчёт.');
+ const R=lc.R,PP=lc.P||{};
+ const D=R.D,S=R.S,n=(isFinite(PP.n)?PP.n:R.n);
+ let lam=_n48('kshLam');if(!(lam>0&&lam<1))lam=0.26;
+ let mp=_n48('kshMp');if(!(mp>0))mp=1.5;
+ const Pz=R.Pz;_chk48(Pz,'В расчёте нет Pz.');
+ const Pa=R.Pa||1;
+ const Dm=D*100,Sm=S*100,Rk=Sm/2000,om=Math.PI*n/30,Fp=Math.PI*Dm*Dm/4e6;
+ let rows='',maxPS=0;
+ for(let deg=0;deg<=360;deg+=10){
+  const phi=deg*Math.PI/180;
+  const x=Rk*(1-Math.cos(phi)+(lam/4)*(1-Math.cos(2*phi)));
+  const v=Rk*om*(Math.sin(phi)+(lam/2)*Math.sin(2*phi));
+  const j=Rk*om*om*(Math.cos(phi)+lam*Math.cos(2*phi));
+  const Pg=(deg<=180?(Pz-0.1)*1e5*(1-deg/180):0)*Fp;
+  const Pj=-mp*j,PS=Pj+Pg,T=PS*Math.sin(phi),Mk=T*Rk;
+  if(PS>maxPS)maxPS=PS;
+  rows+='<tr><td>'+deg+'</td><td>'+x.toFixed(3)+'</td><td>'+v.toFixed(2)+'</td><td>'+j.toFixed(0)+'</td><td>'+(Pg/1000).toFixed(1)+'</td><td>'+(Pj/1000).toFixed(1)+'</td><td>'+(PS/1000).toFixed(1)+'</td><td>'+(T/1000).toFixed(2)+'</td><td>'+(Mk/1000).toFixed(2)+'</td></tr>';
+ }
+ document.getElementById('kshmOut').innerHTML='<h4>Исходные КШМ</h4><table border="1" cellpadding="4" style="border-collapse:collapse;font-size:14px"><tr><th>Параметр</th><th>Значение</th></tr>'
+ +'<tr><td>Радиус кривошипа R</td><td>'+Rk.toFixed(4)+' м</td></tr>'
+ +'<tr><td>\u03bb = R/L\u0448</td><td>'+lam+'</td></tr>'
+ +'<tr><td>\u03c9 = \u03c0n/30</td><td>'+om.toFixed(1)+' рад/с</td></tr>'
+ +'<tr><td>Fп = \u03c0D\u00b2/4</td><td>'+(Fp*1e4).toFixed(1)+' см\u00b2</td></tr>'
+ +'<tr><td>Pj макс (в НМТ)</td><td>'+(mp*Rk*om*om*(1+lam)/1000).toFixed(1)+' кН</td></tr></table>'
+ +'<h4>Силы по углу \u03c6 (0\u2013360\u00b0, шаг 10\u00b0)</h4><table border="1" cellpadding="4" style="border-collapse:collapse;font-size:13px"><tr><th>\u03c6\u00b0</th><th>x, м</th><th>v, м/с</th><th>j, м/с\u00b2</th><th>Pг, кН</th><th>Pj, кН</th><th>P\u03a3, кН</th><th>T, кН</th><th>M\u043a\u0440, кН\u00b7м</th></tr>'+rows+'</table>'
+ +'<p class="warn">P\u03a3 макс \u2248 '+(maxPS/1000).toFixed(1)+' кН. Оценочный расчёт: кинематика точная (второе приближение), газовая сила \u2014 линейная аппроксимация такта расширения (от Pz до Pa), T \u2014 без учёта угла \u03b2.</p>';
+ const cvn=document.getElementById('kshmCv');
+ if(cvn){
+  const ctx=cvn.getContext('2d'),W=cvn.width,H=cvn.height,pad=40;
+  ctx.clearRect(0,0,W,H);
+  const p1=[],p2=[];
+  for(let deg=0;deg<=360;deg+=5){
+   const phi=deg*Math.PI/180;
+   const Pg=(deg<=180?(Pz-0.1)*1e5*(1-deg/180):0)*Fp;
+   const Pj=-mp*Rk*om*om*(Math.cos(phi)+lam*Math.cos(2*phi));
+   p1.push([deg,(Pj+Pg)/1000]);p2.push([deg,(Pj+Pg)*Math.sin(phi)/1000]);
+  }
+  const av=p1.concat(p2).map(function(q){return q[1]});
+  let vmin=Math.min.apply(null,av),vmax=Math.max.apply(null,av);if(vmax-vmin<1e-9)vmax=vmin+1;
+  function X2(d){return pad+d/360*(W-pad-16);}
+  function Y2(v2){return H-pad-(v2-vmin)/(vmax-vmin)*(H-pad-16);}
+  ctx.strokeStyle='#e3e3e3';
+  for(let gi=0;gi<=5;gi++){const gy=pad+gi*(H-pad-16)/5;ctx.beginPath();ctx.moveTo(pad,gy);ctx.lineTo(W-16,gy);ctx.stroke();}
+  ctx.strokeStyle='#333';ctx.beginPath();ctx.moveTo(pad,pad-10);ctx.lineTo(pad,H-pad);ctx.lineTo(W-16,H-pad);ctx.stroke();
+  ctx.fillStyle='#555';ctx.font='12px sans-serif';
+  [0,90,180,270,360].forEach(function(d){ctx.fillText(d,X2(d)-8,H-12);});
+  ctx.lineWidth=2;
+  ctx.strokeStyle='#25c';ctx.beginPath();p1.forEach(function(q,i2){if(i2)ctx.lineTo(X2(q[0]),Y2(q[1]));else ctx.moveTo(X2(q[0]),Y2(q[1]));});ctx.stroke();
+  ctx.strokeStyle='#e51';ctx.beginPath();p2.forEach(function(q,i2){if(i2)ctx.lineTo(X2(q[0]),Y2(q[1]));else ctx.moveTo(X2(q[0]),Y2(q[1]));});ctx.stroke();
+  ctx.lineWidth=1;ctx.fillStyle='#25c';ctx.fillText('P\u03a3, кН',W-90,pad);ctx.fillStyle='#e51';ctx.fillText('T, кН',W-90,pad+16);
+ }
+}catch(e){if(e&&e.__stop)return;alert('Ошибка КШМ: '+e.message);}};
+
+const PROTO48=[
+ {n:'Россия — КамАЗ-740.11 (дизель)',Ne:176,nn:2600,i:8,Vl:10.85,D:120,S:120,eps:16.5,ge:240},
+ {n:'Россия — ЯМЗ-236 (дизель)',Ne:132,nn:2100,i:6,Vl:11.15,D:130,S:140,eps:16.5,ge:238},
+ {n:'Россия — ЯМЗ-238 (дизель)',Ne:176,nn:2100,i:8,Vl:14.86,D:130,S:140,eps:16.5,ge:238},
+ {n:'Россия — Д-240 (дизель)',Ne:51.5,nn:2200,i:4,Vl:4.75,D:110,S:125,eps:16,ge:252},
+ {n:'Россия — Д-245 (дизель)',Ne:77,nn:2200,i:4,Vl:4.75,D:110,S:125,eps:16,ge:226},
+ {n:'Россия — ВАЗ-2106 (бензин)',Ne:56.4,nn:5400,i:4,Vl:1.57,D:79,S:80,eps:8.5,ge:305},
+ {n:'Россия — ЗМЗ-402 (бензин)',Ne:73.5,nn:4500,i:4,Vl:2.445,D:92,S:92,eps:8.2,ge:306},
+ {n:'Россия — ВАЗ-2112 (бензин)',Ne:68,nn:5600,i:4,Vl:1.5,D:82,S:71,eps:10.5,ge:262},
+ {n:'Япония — Toyota 1NZ-FE (бензин)',Ne:76,nn:6000,i:4,Vl:1.497,D:75,S:84.7,eps:10.5,ge:270},
+ {n:'Япония — Toyota 2JZ-GTE (бензин)',Ne:206,nn:6000,i:6,Vl:2.997,D:86,S:86,eps:8.5,ge:295},
+ {n:'Япония — Toyota 1KZ-TE (дизель)',Ne:91,nn:3600,i:4,Vl:2.982,D:92,S:102,eps:21.2,ge:235},
+ {n:'Япония — Honda K20A (бензин)',Ne:158,nn:7000,i:4,Vl:1.998,D:86,S:86,eps:11,ge:265},
+ {n:'Япония — Mitsubishi 4D56-T (дизель)',Ne:100,nn:4000,i:4,Vl:2.477,D:91.1,S:95,eps:17,ge:245},
+ {n:'Китай — Weichai WP10.336 (дизель)',Ne:247,nn:1900,i:6,Vl:9.726,D:126,S:130,eps:17,ge:210},
+ {n:'Китай — Foton Cummins ISF2.8 (дизель)',Ne:96,nn:3200,i:4,Vl:2.777,D:94,S:100,eps:16.7,ge:220},
+ {n:'Китай — Chery ACTECO 1.5T (бензин)',Ne:108,nn:5500,i:4,Vl:1.498,D:75,S:84.8,eps:9.5,ge:265},
+ {n:'Германия — VW 1.9 TDI AHF (дизель)',Ne:81,nn:4000,i:4,Vl:1.896,D:79.5,S:95.5,eps:19.5,ge:195},
+ {n:'Германия — VW 2.0 TSI (бензин)',Ne:147,nn:4500,i:4,Vl:1.984,D:82.5,S:92.8,eps:9.6,ge:260},
+ {n:'Германия — BMW N47D20 (дизель)',Ne:130,nn:4000,i:4,Vl:1.995,D:84,S:90,eps:16.5,ge:200},
+ {n:'Германия — Mercedes OM642 (дизель)',Ne:155,nn:3800,i:6,Vl:2.987,D:83,S:92,eps:18,ge:205},
+ {n:'Германия — MAN D2066 (дизель)',Ne:265,nn:1900,i:6,Vl:10.518,D:120,S:155,eps:17,ge:195},
+ {n:'США — Cummins 6BT5.9 (дизель)',Ne:132,nn:2500,i:6,Vl:5.883,D:102,S:120,eps:17,ge:225},
+ {n:'США — GM Duramax 6.6 (дизель)',Ne:220,nn:3100,i:8,Vl:6.599,D:103,S:99,eps:16.5,ge:215},
+ {n:'США — Chevrolet LS3 6.2 (бензин)',Ne:318,nn:5900,i:8,Vl:6.162,D:103.25,S:92,eps:10.7,ge:300},
+ {n:'Европа — Volvo D5 (дизель)',Ne:158,nn:4000,i:5,Vl:2.4,D:82,S:93.2,eps:16.5,ge:210},
+ {n:'Европа — Peugeot 2.0 HDi (дизель)',Ne:100,nn:4000,i:4,Vl:1.997,D:85,S:88,eps:17.6,ge:215},
+ {n:'Европа — Renault 1.9 dCi (дизель)',Ne:88,nn:3750,i:4,Vl:1.870,D:80,S:93,eps:17.9,ge:210}];
+TC.protoSel=function(){try{
+ const sel=document.getElementById('protoSel');const p=PROTO48[sel.selectedIndex]||PROTO48[0];
+ _set48('qNe',p.Ne);_set48('qn',p.nn);_set48('qi',p.i);_set48('qVl',p.Vl);_set48('qD',p.D);_set48('qS',p.S);_set48('qEps',p.eps);_set48('qGe',p.ge);
+}catch(e){}};
+TC.protoFill=function(w){try{
+ const lc=memGet(w);
+ if(!lc||!lc.R){alert('Сначала выполните соответствующий тепловой расчёт.');throw {__stop:true};}
+ const R=lc.R;
+ const PP2=lc.P||{},nn=(isFinite(PP2.n)?PP2.n:R.n),ii=(isFinite(PP2.i)?PP2.i:R.i),Nee=(isFinite(PP2.Ne)?PP2.Ne:R.Ne);
+ const rf48=(v,d)=>(isFinite(v)?+v.toFixed(d):'');
+ _set48('uNe',rf48(Nee,1));_set48('un',rf48(nn,0));_set48('ui',ii);
+ _set48('uVl',R.Vh?rf48(R.Vh*(ii||1),2):'');_set48('uD',rf48(R.D*100,1));_set48('uS',rf48(R.S*100,1));
+ _set48('uEps',(lc.P&&lc.P.eps)||R.eps||'');_set48('uGe',rf48(R.ge*1000,1));
+ const sel=document.getElementById('protoSel');
+ if(sel){const want=(w==='d')?'дизел':'бензин';
+  for(let i2=0;i2<sel.options.length;i2++){if(sel.options[i2].text.indexOf(want)>=0){sel.selectedIndex=i2;break;}}
+  TC.protoSel();}
+}catch(e){if(e&&e.__stop)return;alert('Ошибка подстановки: '+e.message);}};
+TC.protoCompare=function(){try{
+ function pe(Ne,nn,i,Vl){return (isFinite(Ne)&&isFinite(nn)&&i&&Vl)?1200*Ne/(Vl*nn):NaN;}
+ function me(Ne,nn){return (isFinite(Ne)&&isFinite(nn))?9550*Ne/nn:NaN;}
+ function nl(Ne,i,Vl){return (isFinite(Ne)&&i&&Vl)?Ne/Vl:NaN;}
+ const labels=[['Ne, кВт','Ne'],['n, об/мин','n'],['i','i'],['V\u043b, л','Vl'],['D, мм','D'],['S, мм','S'],['\u03b5','Eps'],['ge, г/(кВт\u00b7ч)','Ge']];
+ let rows='<tr><th>Показатель</th><th>Наш</th><th>Прототип</th><th>\u0394, %</th><th>Разница</th></tr>';
+ labels.forEach(function(L){
+  const a=_n48('u'+L[1]),b=_n48('q'+L[1]);
+  const d=(isFinite(a)&&isFinite(b)&&b!==0)?(a-b)/b*100:NaN;
+  const dec={Ne:1,n:0,i:0,Vl:2,D:1,S:1,Eps:1,Ge:1},dd=dec[L[1]];
+  const fa=isFinite(a)?a.toFixed(dd):'\u2014',fb=isFinite(b)?b.toFixed(dd):'\u2014';
+  const fd=(isFinite(a)&&isFinite(b))?((a-b>0?'+':'')+(a-b).toFixed(dd)+(L[1]==='i'?' цил.':'')):'\u2014';
+  rows+='<tr><td>'+L[0]+'</td><td>'+fa+'</td><td>'+fb+'</td><td>'+(isFinite(d)?(d>0?'+':'')+d.toFixed(1):'\u2014')+'</td><td>'+fd+'</td></tr>';
+ });
+ const ca=[
+  ['pe, бар',pe(_n48('uNe'),_n48('un'),_n48('ui'),_n48('uVl')),pe(_n48('qNe'),_n48('qn'),_n48('qi'),_n48('qVl'))],
+  ['Me, Н\u00b7м',me(_n48('uNe'),_n48('un')),me(_n48('qNe'),_n48('qn'))],
+  ['N\u043b, кВт/л',nl(_n48('uNe'),_n48('ui'),_n48('uVl')),nl(_n48('qNe'),_n48('qi'),_n48('qVl'))]];
+ ca.forEach(function(c){
+  const a=c[1],b=c[2],d=(isFinite(a)&&isFinite(b)&&b!==0)?(a-b)/b*100:NaN;
+  const fa=isFinite(a)?a.toFixed(2):'\u2014',fb=isFinite(b)?b.toFixed(2):'\u2014';
+  const fd=(isFinite(a)&&isFinite(b))?((a-b>0?'+':'')+(a-b).toFixed(2)):'\u2014';
+  rows+='<tr><td><i>'+c[0]+'</i></td><td>'+fa+'</td><td>'+fb+'</td><td>'+(isFinite(d)?(d>0?'+':'')+d.toFixed(1):'\u2014')+'</td><td>'+fd+'</td></tr>';
+ });
+ document.getElementById('protoOut').innerHTML='<table border="1" cellpadding="4" style="border-collapse:collapse;font-size:14px">'+rows+'</table><p>\u0394 = (наш \u2212 прототип)/прототип \u00d7 100 %. Отрицательное значение \u2014 наш показатель ниже прототипа.</p>';
+}catch(e){if(e&&e.__stop)return;alert('Ошибка сравнения: '+e.message);}};
+
+
+// ——— Модель сгорания Вибе (пошаговая, по УПКВ) ———
+function wiebeCpInst(gas,T){ // мгновенная cp, кДж/(кмоль·К), из спектральной таблицы H(T)
+ const H=t=>{const k=(t-SPEC_T[0])/25;const i=Math.min(Math.max(Math.floor(k),0),SPEC_T.length-2);const f=k-i;return SPEC_H[gas][i]+f*(SPEC_H[gas][i+1]-SPEC_H[gas][i]);};
+ const d=5,a=Math.max(SPEC_T[0],Math.min(SPEC_T[SPEC_T.length-1],T-d)),b=Math.max(SPEC_T[0],Math.min(SPEC_T[SPEC_T.length-1],T+d));
+ return (H(b)-H(a))/(b-a);}
+function wiebeProdM(P){ // состав продуктов, кмоль/кг топлива
+ const L0=(P.C/12+P.H/4-P.O/32)/O2_AIR;
+ const Mco=(P.alpha<1)?0.42*(1-P.alpha)*L0:0;
+ return {Mco2:P.C/12-Mco,Mco:Mco,Mh2o:P.H/2,Mn2:0.79*P.alpha*L0,Mo2:(P.alpha>1)?0.21*(P.alpha-1)*L0:0};}
+function wiebeCore(P,R,par){
+ const Ru=8.314; // кДж/(кмоль·К)
+ const eps=P.eps, gam=(R.gamma!==undefined)?R.gamma:P.gam;
+ const mu0=R.mu0, M0=R.M0, alpha=P.alpha;
+ const Vc=R.Vh*1e-3/(eps-1); // м³ (Vh в литрах)
+ const r=(R.S*0.1)/2, lam=par.lam, l=r/lam; // м
+ const A2r=R.Vh*1e-3/(2*r); // A·r = Vh/2
+ const Vol=phi=>{const sn=Math.sin(phi),s=r*(1-Math.cos(phi))+l*(1-Math.sqrt(1-lam*lam*sn*sn));return Vc+A2r*s;};
+ const pr=wiebeProdM(P), Msum=pr.Mco2+pr.Mco+pr.Mh2o+pr.Mn2+pr.Mo2;
+ const cvProd=T=>(pr.Mco2*wiebeCpInst('CO2',T)+pr.Mco*wiebeCpInst('CO',T)+pr.Mh2o*wiebeCpInst('H2O',T)+pr.Mn2*wiebeCpInst('N2',T)+pr.Mo2*wiebeCpInst('O2',T))/Msum-Ru;
+ const cvAir=T=>0.21*wiebeCpInst('O2',T)+0.79*wiebeCpInst('N2',T)-Ru;
+ // старт: точка c
+ const Nc0=R.Pc*1e5*Vc/(8.314*R.Tc); // моль
+ const Gf=Nc0/(1000*M0*(1+gam)); // кг топлива на цикл
+ const Qin=P.xi*P.Qn*1000*Gf; // Дж
+ const Nf=x=>Nc0*(1+(mu0-1)*x/(1+gam)); // моль при доле выгорания x
+ const cvMix=(T,x)=>{const Na=M0*Gf*1000*(1-x),Np=Gf*1000*(M0*gam+(mu0-1)*M0*x);return (Na*cvAir(T)+Np*cvProd(T))/(Na+Np);};
+ const xOf=phi=>{if(phi<=par.phi0)return 0;const y=(phi-par.phi0)/par.phiz;return y>=1?1:1-Math.exp(-6.908*Math.pow(y,par.m+1));};
+ let T=R.Tc,V=Vc,x=0,N=Nf(0);
+ const phis=[],ps=[],xs=[];let Pmax=R.Pc,aMax=0,dPmax=0,a5=NaN,a50=NaN,a95=NaN;
+ phis.push(0);ps.push(R.Pc);xs.push(0);
+ const NPH=360; // 0..180 шаг 0.5
+ for(let i=1;i<=NPH;i++){
+  const phi=i*0.5,phiR=phi*Math.PI/180;
+  const x2=xOf(phi),V2=Vol(phiR),N2=Nf(x2);
+  const dQ=(x2-x)*Qin,dV=V2-V;
+  // бисекция по T: N2·cv·(T−T0) + 0.5(P0+P(T))·dV − dQ = 0
+  let lo=200,hi=6000;
+  const f=Tt=>{const P2=N2*8.314*Tt/V2;return N2*cvMix(Tt,x2)*(Tt-T)+0.5*(P1+P2)*dV-dQ;};
+  const P1=N*8.314*T/V;
+  for(let k=0;k<80;k++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid;}
+  T=(lo+hi)/2;
+  const Pb2=N2*8.314*T/V2/1e5;
+  V=V2;x=x2;N=N2;
+  phis.push(phi);ps.push(Pb2);xs.push(x2*100);
+  if(Pb2>Pmax){Pmax=Pb2;aMax=phi;}
+  const dPdphi=(Pb2-ps[ps.length-2])/0.5*0.1; // МПа/°
+  if(phi>par.phi0&&dPdphi>dPmax)dPmax=dPdphi;
+  if(isNaN(a5)&&x2>=0.05)a5=phi;
+  if(isNaN(a50)&&x2>=0.5)a50=phi;
+  if(isNaN(a95)&&x2>=0.95)a95=phi;
+ }
+ const lamPc=P.lam*R.Pc;
+ return {phis,ps,xs,Pmax,aMax,dPmax,lamPc,a5,a50,a95,p180:ps[ps.length-1],T180:T,Gf:Gf*1e6,lamPcPct:(Pmax/lamPc-1)*100,Nc0,GfKg:Gf};
+}
+function wbPlot(cvId,phis,ys,yTitle,marks){
+ const cv=document.getElementById(cvId);const ctx=cv.getContext('2d');
+ const W=cv.width,H=cv.height,mL=55,mR=15,mT=25,mB=40;
+ ctx.clearRect(0,0,W,H);
+ let y0=Infinity,y1=-Infinity;for(const v of ys){if(v<y0)y0=v;if(v>y1)y1=v;}
+ if(y1-y0<1e-9)y1=y0+1;y0=Math.max(0,y0-(y1-y0)*0.08);y1=y1+(y1-y0)*0.08;
+ const X=d=>mL+(d-0)/(180-0)*(W-mL-mR), Y=v=>mT+(y1-v)/(y1-y0)*(H-mT-mB);
+ ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();
+ for(let d=0;d<=180;d+=30){ctx.moveTo(X(d),mT);ctx.lineTo(X(d),H-mB);}
+ for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;ctx.moveTo(mL,Y(v));ctx.lineTo(W-mR,Y(v));}
+ ctx.stroke();
+ ctx.strokeStyle='#1a5fb4';ctx.lineWidth=2;ctx.beginPath();
+ for(let i=0;i<phis.length;i++){const px=X(phis[i]),py=Y(ys[i]);if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+ ctx.stroke();
+ ctx.fillStyle='#333';ctx.font='12px sans-serif';
+ ctx.fillText('° ПКВ',W-mR-38,H-8);
+ for(let d=0;d<=180;d+=30)ctx.fillText(String(d),X(d)-8,H-12);
+ ctx.fillText(yTitle,5,mT+2);
+ for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;ctx.fillText(v.toFixed(1),2,Y(v)+4);}
+ if(marks){ctx.strokeStyle='#c01c28';ctx.lineWidth=1;ctx.setLineDash&&ctx.setLineDash([4,4]);ctx.beginPath();
+  for(const m of marks){if(m.v>=y0&&m.v<=y1){ctx.moveTo(mL,Y(m.v));ctx.lineTo(W-mR,Y(m.v));}}
+  ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);}
+}
+
+TC.wiebe=function(){try{
+ const src=gs('wbSrc')||'d';
+ const L=memGet(src);
+ if(!L){alert('Сначала выполните расчёт дизеля или бензина (кнопка «Рассчитать»), затем постройте Вибе.');return;}
+ const m=g('wbM'),phiz=g('wbPhiZ'),phi0=g('wbPhi0'),lam=g('wbLam');
+ if(!(m>0&&m<=10)){alert('Показатель m должен быть в диапазоне 0–10.');return;}
+ if(!(phiz>=5&&phiz<=180)){alert('φz должна быть в диапазоне 5–180 °ПКВ.');return;}
+ if(!(phi0>=0&&phi0+phiz<=180)){alert('φ0 ≥ 0 и φ0+φz ≤ 180 °ПКВ.');return;}
+ if(!(lam>=0.1&&lam<=0.6)){alert('λш = R/Lш должна быть в диапазоне 0,1–0,6.');return;}
+ const res=wiebeCore(L.P,L.R,{m:m,phiz:phiz,phi0:phi0,lam:lam});
+ const fm=(v,d)=>(typeof v==='number'&&isFinite(v))?v.toFixed(d):'—';
+ let stiff=(res.dPmax>=0.3&&res.dPmax<=0.6)?'<span style="color:green">✓ жёсткость в допуске (0,3–0,6 МПа/°)</span>':'<span style="color:#c01c28">⚠ жёсткость вне диапазона 0,3–0,6 МПа/°</span>';
+ document.getElementById('wbOut').innerHTML=
+  '<table border="1" cellpadding="4" style="border-collapse:collapse;font-size:14px">'+
+  '<tr><th>Показатель</th><th>Вибе (шаг 0,5 °ПКВ)</th><th>Учебный расчёт</th></tr>'+
+  '<tr><td>P<sub>макс</sub>, МПа</td><td>'+fm(res.Pmax/10,2)+' при +'+fm(res.aMax,1)+'° ПКВ</td><td>'+fm(res.lamPc/10,2)+' (λ·P<sub>c</sub>)</td></tr>'+
+  '<tr><td>Отклонение от λ·P<sub>c</sub></td><td colspan="2">'+fm(res.lamPcPct,1)+' % '+(Math.abs(res.lamPcPct)<=15?'✓ согласуется с учебным расчётом':(res.lamPcPct<0?'растянутое сгорание даёт ниже мгновенного подвода — уменьшите φz или m':'резкое сгорание даёт выше учебного λ·Pc — увеличьте φz или m'))+'</td></tr>'+
+  '<tr><td>max dP/dφ, МПа/°</td><td>'+fm(res.dPmax,3)+'</td><td>'+stiff+'</td></tr>'+
+  '<tr><td>Углы x=5/50/95 %</td><td colspan="2">'+fm(res.a5,1)+'° / '+fm(res.a50,1)+'° / '+fm(res.a95,1)+'° после ВМТ</td></tr>'+
+  '<tr><td>p при 180 °ПКВ, бар</td><td>'+fm(res.p180,2)+'</td><td>'+fm(L.R.Pb,2)+' (P<sub>b</sub>)</td></tr>'+
+  '<tr><td>T при 180 °ПКВ, К</td><td>'+fm(res.T180,0)+'</td><td>'+fm(L.R.Tb,0)+' (T<sub>b</sub>)</td></tr>'+
+  '<tr><td>Цикловая подача</td><td colspan="2">'+fm(res.Gf,1)+' мг/цикл (восстановлена из состояния в цилиндре)</td></tr>'+
+  '</table><p style="font-size:13px">Ноль-модель: теплоотдача в стенки учтена только через ξ, остаточные газы — как γ·n<sub>a</sub>, промежуточный состав — мгновенно полный. cv смеси — по спектральным таблицам.</p>';
+ wbPlot('wbCvP',res.phis,res.ps,'p, бар',[{v:L.R.Pb},{v:res.lamPc/10>res.Pmax/10?res.lamPc/10:res.Pmax/10}]);
+ wbPlot('wbCvX',res.phis,res.xs,'x, %',[]);
+}catch(e){alert('Ошибка расчёта Вибе: '+e.message);}};
+
+TC.wiebeSrc=function(){
+ const d=gs('wbSrc')||'d';
+ if(d==='d'){document.getElementById('wbM').value='0.6';document.getElementById('wbPhiZ').value='48';document.getElementById('wbPhi0').value='2';}
+ else{document.getElementById('wbM').value='1.4';document.getElementById('wbPhiZ').value='50';document.getElementById('wbPhi0').value='-5';}
+};
+window.__engineDiesel=engineDiesel;window.__enginePetrol=enginePetrol;
+window.TC=TC;
+// ——— Инициализация (защищённая: сбой на старте не убивает кнопки) ———
+try{
+mixInit();fuelInit();['Ne','n','i','phi','xi','etaMex','pi','eps','lam','n1','n2','tau','C','H','O','Qn','alpha','P0','T0','m','dTohl','Tr','dT','PaK','PrK','e','ck','hk'].forEach(validate);
+setDMode(0);
+// ——— Цветовая раскраска секций ———
+document.querySelectorAll('.card').forEach((c,i)=>c.classList.add('c'+(i+1)));
+}catch(e){console.error('Ошибка инициализации:',e);}
+
+// ——— v5.6fix: экспорт внутренностей для внешних блоков (ИНАЧЕ ReferenceError) ———
+try{
+window.__FUELS=FUELS;
+window.__FUELS_FLAT=FUELS_FLAT;
+window.__memGet=memGet;
+window.__gasProps=gasProps;
+}catch(e){console.error('Экспорт v5.6fix:',e);}
+
+})();
+</script>
+
+
+<div class="card">
+<h3>Газодинамика впуска/выпуска и уточнение турбокомпрессора</h3>
+<p>Компрессор и турбина связаны: T2 за компрессором — по адиабате с КПД, охлаждение в интеркулере, мощность турбины — из Pr последнего теплового расчёта. Расходы Gт/Gв — из теплового расчёта (ge, Ne, α). Если баланса мощностей нет — блок посчитает доступную πк.</p>
+<div class="grid">
+<div><label>πк — степень повышения</label><input id="gdPk" value="1.8"></div>
+<div><label>ηк</label><input id="gdEtaK" value="0.7"></div>
+<div><label>ηт</label><input id="gdEtaT" value="0.75"></div>
+<div><label>ηм</label><input id="gdEtaM" value="0.97"></div>
+<div><label>T1, К</label><input id="gdT1" value="293"></div>
+<div><label>p1, бар</label><input id="gdP1" value="1"></div>
+<div><label>ΔTохл, К</label><input id="gdCool" value="60"></div>
+<div><label>T3, К</label><input id="gdT3" value="800"></div>
+</div>
+<button onclick="GD.calc()">Уточнить турбокомпрессор</button>
+<button onclick="GD.apply()">Применить к расчёту</button>
+<div id="gdOut"></div>
+</div>
+<h2>Сгорание по Вибе (пошаговая модель по УПКВ)</h2>
+<div class="card"><p>Ноль-модель сгорания с шагом 0,5 °ПКВ: объём по кинематике КШМ, тепловыделение x(φ) = 1 − exp(−6,908·y<sup>m+1</sup>), первый закон термодинамики на каждом шаге, теплоёмкости — по спектральным таблицам. Старт — точка c последнего теплового расчёта (кнопка «Рассчитать» запоминает его автоматически). Ожидание: P<sub>макс</sub> в пределах ±25 % от λ·P<sub>c</sub> (меньше m/φz — резче и выше), dP/dφ в пределах 0,3–0,6 МПа/°.</p>
+<label>Источник: <select id="wbSrc" onchange="TC.wiebeSrc()"><option value="d">Дизель</option><option value="b">Бензин</option></select></label><br>
+<label>m — показатель характера сгорания (0–10): <input id="wbM" value="0.6" size="6"></label><br>
+<label>φz — продолжительность сгорания, °ПКВ (5–180): <input id="wbPhiZ" value="48" size="6"></label><br>
+<label>φ0 — начало сгорания после ВМТ, °ПКВ: <input id="wbPhi0" value="2" size="6"></label><br>
+<label>λш = R/Lш (0,1–0,6): <input id="wbLam" value="0.26" size="6"></label><br>
+<button onclick="TC.wiebe()">Построить Вибе</button>
+<button onclick="TC.savePng('wbCvP')">Скачать PNG p(φ)</button>
+<button onclick="TC.savePng('wbCvX')">Скачать PNG x(φ)</button>
+<div id="wbOut"></div>
+<canvas id="wbCvP" width="760" height="340" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas><br>
+<canvas id="wbCvX" width="760" height="340" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas></div>
+
+<h2>T-s диаграмма цикла</h2>
+<div class="card"><p>Температурно-энтропийная диаграмма последнего теплового расчёта: сжатие (политропа n₁), подвод тепла (дизель: изохора c–z′ + изобара z′–z; бензин: изохора c–z), расширение (политропа n₂), изохорный отвод тепла b–a. Свойства рабочего тела — воздух (R = 287, cv = 718 Дж/(кг·К)). После подстановки нажмите «Построить T-s».</p>
+<button onclick="TC.drawTs()">Построить T-s</button>
+<button onclick="TC.savePng('tsCv')">Скачать PNG T-s</button>
+<div id="tsOut"></div>
+<canvas id="tsCv" width="760" height="440" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas></div>
+
+<h2>Кривошипно-шатунный механизм (оценка)</h2>
+<div class="card"><p>Кинематика КШМ по углу поворота коленчатого вала. Данные берутся из последнего теплового расчёта (D, S, n, Pz).</p>
+<label>λ = R/Lш (0,24–0,30): <input id="kshLam" value="0.26" size="6"></label>
+<label>m поршня, кг (1,0–2,5): <input id="kshMp" value="1.5" size="6"></label>
+<button onclick="TC.calcKshm()">Рассчитать КШМ</button>
+<button onclick="TC.savePng('kshmCv')">Скачать PNG КШМ</button>
+<div id="kshmOut"></div>
+<canvas id="kshmCv" width="760" height="340" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas></div>
+
+<h2>Сравнение с двигателем-прототипом</h2>
+<div class="card"><p>Выберите прототип — цифры подставятся в столбец «Прототип», их можно править под свой источник. Столбец «Наш» заполняется кнопкой из последнего теплового расчёта; для честного сравнения подставляйте Ne реал = Ne × Kреал. Значения ge в базе — типовые справочные (±10 %), при необходимости правьте под свой источник.</p>
+<select id="protoSel" onchange="TC.protoSel()">
+<optgroup label="Россия"><option>КамАЗ-740.11 (дизель)</option>
+<option>ЯМЗ-236 (дизель)</option>
+<option>ЯМЗ-238 (дизель)</option>
+<option>Д-240 (дизель)</option>
+<option>Д-245 (дизель)</option>
+<option>ВАЗ-2106 (бензин)</option>
+<option>ЗМЗ-402 (бензин)</option>
+<option>ВАЗ-2112 (бензин)</option></optgroup>
+<optgroup label="Япония"><option>Toyota 1NZ-FE (бензин)</option>
+<option>Toyota 2JZ-GTE (бензин)</option>
+<option>Toyota 1KZ-TE (дизель)</option>
+<option>Honda K20A (бензин)</option>
+<option>Mitsubishi 4D56-T (дизель)</option></optgroup>
+<optgroup label="Китай"><option>Weichai WP10.336 (дизель)</option>
+<option>Foton Cummins ISF2.8 (дизель)</option>
+<option>Chery ACTECO 1.5T (бензин)</option></optgroup>
+<optgroup label="Германия"><option>VW 1.9 TDI AHF (дизель)</option>
+<option>VW 2.0 TSI (бензин)</option>
+<option>BMW N47D20 (дизель)</option>
+<option>Mercedes OM642 (дизель)</option>
+<option>MAN D2066 (дизель)</option></optgroup>
+<optgroup label="США"><option>Cummins 6BT5.9 (дизель)</option>
+<option>GM Duramax 6.6 (дизель)</option>
+<option>Chevrolet LS3 6.2 (бензин)</option></optgroup>
+<optgroup label="Европа"><option>Volvo D5 (дизель)</option>
+<option>Peugeot 2.0 HDi (дизель)</option>
+<option>Renault 1.9 dCi (дизель)</option></optgroup>
+</select>
+<button onclick="TC.protoFill('d')">Из расчёта дизеля</button>
+<button onclick="TC.protoFill('p')">Из расчёта бензина</button>
+<table border="1" cellpadding="4" style="border-collapse:collapse;font-size:14px"><tr><th></th><th>Наш</th><th>Прототип</th></tr>
+<tr><td>Ne, кВт</td><td><input id="uNe" size="8"></td><td><input id="qNe" size="8"></td></tr>
+<tr><td>n, об/мин</td><td><input id="un" size="8"></td><td><input id="qn" size="8"></td></tr>
+<tr><td>i, цилиндров</td><td><input id="ui" size="8"></td><td><input id="qi" size="8"></td></tr>
+<tr><td>Vл, л (все цилиндры)</td><td><input id="uVl" size="8"></td><td><input id="qVl" size="8"></td></tr>
+<tr><td>D, мм</td><td><input id="uD" size="8"></td><td><input id="qD" size="8"></td></tr>
+<tr><td>S, мм</td><td><input id="uS" size="8"></td><td><input id="qS" size="8"></td></tr>
+<tr><td>ε</td><td><input id="uEps" size="8"></td><td><input id="qEps" size="8"></td></tr>
+<tr><td>ge, г/(кВт·ч)</td><td><input id="uGe" size="8"></td><td><input id="qGe" size="8"></td></tr>
+</table>
+<button onclick="TC.protoCompare()">Сравнить</button>
+<div id="protoOut"></div></div>
+
+<div class="foot">© 2026 Соловьев Дмитрий Владимирович, УГНТУ, филиал в г. Октябрьском.<br>
+<b>Все права защищены.</b> Копирование и распространение материалов калькулятора — только с указанием авторства. Калькулятор предназначен для учебных расчётов по курсовой работе.</div>
+<script>setTimeout(function(){if(typeof window.TC==='undefined'){var b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#c92a2a;color:#fff;padding:10px 14px;font:14px sans-serif;';b.textContent='Скрипт не загрузился — вероятно, файл скачался не полностью. Скачайте файл заново и проверьте размер (около 100 КБ).';document.body.appendChild(b);}},800);</script>
+<script>
+window.GD=(function(){
+var k=1.4, kg=1.33;
+function lastD(){return window.__lastD||null;}
+function num(id){var e=document.getElementById(id);return e?(parseFloat(e.value)||0):0;}
+function calc(){
+ var pk=num('gdPk'),ek=num('gdEtaK'),et=num('gdEtaT'),em=num('gdEtaM'),Tin=num('gdT1'),dT=num('gdCool'),T3=num('gdT3'),p1=num('gdP1');
+ var out=document.getElementById('gdOut');var d=lastD();
+ if(pk<=1){out.innerHTML='<p style="color:#b00">πк должен быть больше 1.</p>';return;}
+ var T2=Tin*(1+(Math.pow(pk,(k-1)/k)-1)/ek);
+ var dT2=T2-Tin, T3c=T2-dT;
+ var Gw=null,Gt=null,Nk=null;
+ if(d&&d.R){var B=(isFinite(d.R.B))?d.R.B:0;if(!B&&d.P&&isFinite(d.P.Ne)&&isFinite(d.R.ge))B=d.R.ge*d.P.Ne*(d.P.Kreal||1);var al=(d.P&&d.P.alpha)?d.P.alpha:1.6;if(B>0){Gt=B/3600;Gw=al*14.5*Gt;Nk=Gw*1.005*dT2;}}
+ var pr=pk*0.8;
+ if(d&&d.R&&isFinite(d.R.Pr)){var prx=d.R.Pr/p1;if(prx>1.02)pr=prx;}
+ var T4=T3*(1-et*(1-Math.pow(pr,(1-kg)/kg)));
+ var Nt=null,Gr=Gw?Gw*1.05:null;
+ if(Gr)Nt=Gr*1.11*(T3-T4);
+ var verdict='',availPk=0,T3r=null;
+ var A=et*(1-Math.pow(pr,(1-kg)/kg));
+ if(Gr&&Nk)T3r=Nk/(em*Gr*1.11*A);
+ if(Nt!=null&&Nk!=null){
+  var ratio=Nt*em/Nk;
+  if(ratio>=1.02)verdict='Баланс сходится с запасом '+(100*(ratio-1)).toFixed(1)+'% — πк='+pk+' обеспечен.';
+  else if(ratio>=0.98)verdict='Баланс на грани (±2 %) — πк='+pk+' обеспечен впритык.';
+  else{var dT2a=dT2*ratio,T2a=Tin+dT2a;
+   availPk=Math.pow(1+ek*(T2a/Tin-1),k/(k-1));
+   verdict='Баланс НЕ сходится: турбина даёт '+(100*ratio).toFixed(0)+'% мощности компрессора. Доступная πк ≈ '+availPk.toFixed(2)+' при T3='+T3+' К. Рекомендация: T3 ≈ '+T3r.toFixed(0)+' К (строка в таблице) — или снизьте πк.';}
+ }
+ var html='<table border=1 cellpadding=4 style="border-collapse:collapse">';
+ html+='<tr><td>T2 за компрессором</td><td><b>'+T2.toFixed(0)+' К ('+(T2-273).toFixed(0)+' °C)</b></td></tr>';
+ if(dT>0)html+='<tr><td>T после интеркулера</td><td><b>'+T3c.toFixed(0)+' К ('+(T3c-273).toFixed(0)+' °C)</b></td></tr>';
+ html+='<tr><td>ΔT2 в компрессоре</td><td>'+dT2.toFixed(0)+' К</td></tr>';
+ if(Gw){html+='<tr><td>Расход топлива Gт</td><td>'+(Gt*1000).toFixed(2)+' г/с ('+(Gt*3600).toFixed(1)+' кг/ч)</td></tr>';
+  html+='<tr><td>Расход воздуха Gв</td><td>'+(Gw*1000).toFixed(1)+' г/с ('+(Gw*3600).toFixed(2)+' кг/ч)</td></tr>';
+  html+='<tr><td>Мощность компрессора Nк</td><td><b>'+Nk.toFixed(1)+' кВт</b></td></tr>';}
+ html+='<tr><td>πт (из Pr расчёта)</td><td>'+pr.toFixed(2)+'</td></tr>';
+ html+='<tr><td>T4 за турбиной</td><td>'+T4.toFixed(0)+' К</td></tr>';
+ if(Nt){html+='<tr><td>Мощность турбины Nт</td><td><b>'+Nt.toFixed(1)+' кВт</b> (эфф. '+(Nt*em).toFixed(1)+')</td></tr>';
+  if(T3r)html+='<tr><td colspan=2 style="color:#b80"><b>Рекомендуемая T3 (минимум для баланса): ≈ '+T3r.toFixed(0)+' К</b> — не зависит от введённой T3; впишите её в поле, и баланс станет зелёным.</td></tr>';
+  html+='<tr><td colspan=2 style="color:'+(verdict.indexOf('НЕ')<0?'#080':'#b00')+'"><b>'+verdict+'</b></td></tr>';}
+ html+='</table><p>πт оценена из Pr последнего теплового расчёта; T3 — температура газов перед турбиной.</p>';
+ out.innerHTML=html;
+ window.GD.__last={pk:pk,T2:T2,T3c:T3c,Gw:Gw,Gt:Gt,Nk:Nk,Nt:Nt,pr:pr,T4:T4,availPk:availPk,T3r:T3r};
+}
+function apply(){
+ var l=window.GD.__last;
+ if(!l){alert('Сначала нажмите «Уточнить турбокомпрессор».');return;}
+ function set(id,v){var e=document.getElementById(id);if(e)e.value=(+v).toFixed(2);}
+ set('pi',l.pk);if(l.T3c)set('dT',l.T2-l.T3c);
+ alert('Применено: π='+l.pk.toFixed(2)+', ΔTохл='+(l.T2-l.T3c).toFixed(0)+' К. Нажмите «Рассчитать».');
+}
+return {calc:calc,apply:apply};
+})();
+</script>
+<script>
+// ===== v5.6: топлива и газовые смеси (автоподстановка, пресеты) =====
+// ——— v5.6fix: безопасные резолверы (блок живёт даже без экспорта) ———
+var FUELSX=window.__FUELS||[];
+var FUELS_FLATX=window.__FUELS_FLAT||[];
+var memGetX=window.__memGet||function(eng){var want=(eng==='d')?'Дизель':'Бензин';
+ return (want==='Дизель')?window.__lastD:(window.__lastP||null);};
+var gasPropsX=window.__gasProps||function(key,t){return null;};
+const MUMAP={air:28.97,O2:32,N2:28.013,CO:28.01,CO2:44.01,H2O:18.016,SO2:64.06,H2:2.016,He:4.003,Ar:39.948,CH4:16.043,NH3:17.031,C2H6:30.07,C3H8:44.097,C2H4:28.054,C2H2:26.038};
+const MIXPRESET=[
+ ['Сухой воздух',[['N2',0.7808],['O2',0.2095],['Ar',0.0093],['CO2',0.0004]]],
+ ['Природный газ (метан 97%)',[['CH4',0.97],['C2H6',0.015],['C3H8',0.005],['N2',0.01]]],
+ ['Попутный (нефтяной) газ',[['CH4',0.75],['C2H6',0.12],['C3H8',0.08],['N2',0.05]]],
+ ['Пропан технический',[['C3H8',0.92],['C2H6',0.05],['CH4',0.03]]],
+ ['Доменный газ',[['CO',0.27],['H2',0.02],['N2',0.61],['CO2',0.10]]],
+ ['Коксовый газ',[['H2',0.56],['CH4',0.25],['CO',0.07],['N2',0.08],['CO2',0.02],['C2H4',0.02]]],
+ ['Выхлопные газы ДВС (α=1.3)',null]
+];
+function fuelOptionsHTML(sel){
+ let h='';
+ for(const gr of FUELSX){
+  h+='<optgroup label="'+gr[0]+'">';
+  for(const u of gr[1]) h+='<option value="'+u[0]+'"'+(u[0]===sel?' selected':'')+'>'+u[0]+'</option>';
+  h+='</optgroup>';
+ }
+ return h;
+}
+function prodFuelInit(){const e=document.getElementById('fuelSelB');if(e&&!e.options.length)e.innerHTML=fuelOptionsHTML('Дизельное летнее (Л)');}
+function mixFuelInit(){const e=document.getElementById('mixFuel');if(e&&!e.options.length)e.innerHTML=fuelOptionsHTML('Дизельное летнее (Л)');const p=document.getElementById('mixPreset');if(p&&!p.options.length)p.innerHTML=MIXPRESET.map((o,i)=>'<option value="'+i+'">'+o[0]+'</option>').join('');}
+function prodFill(){
+ const k=document.getElementById('fuelSelB').value;let u=null;
+ for(const gr of FUELSX){const f=gr[1].find(y=>y[0]===k);if(f){u=f;break;}}
+ if(!u)return;
+ document.getElementById('fbC').value=u[1];document.getElementById('fbH').value=u[2];document.getElementById('fbO').value=u[3];
+ alert('Подставлено: '+u[0]+'. α не тронут — нажмите «Рассчитать продукты».');
+}
+function mixFromCHOA(C,H,O,a,label){
+ const nC=C/12.011,nH=H/1.008,O2r=nC+nH/4-O/32;
+ const nCO2=nC,nH2O=nH/2,nN2=3.76*a*O2r,nO2x=Math.max(0,(a-1)*O2r);
+ const parts=[['CO2',nCO2],['H2O',nH2O],['N2',nN2],['O2',nO2x]].filter(p=>p[1]>1e-9);
+ const tot=parts.reduce((s,p)=>s+p[1],0);
+ setMix(parts.map(p=>[p[0],p[1]/tot]),'Смесь = продукты сгорания ('+label+'): заполнено, нажмите «Рассчитать смесь».');
+}
+function mixFromFuelSel(){
+ const k=document.getElementById('mixFuel').value;let u=null;
+ for(const gr of FUELSX){const f=gr[1].find(y=>y[0]===k);if(f){u=f;break;}}
+ if(!u)return;
+ const a=parseFloat((document.getElementById('mixAlpha').value||'1.8').replace(',','.'));
+ if(!isFinite(a)||a<1){alert('α должен быть ≥ 1 (для α<1 дымовые газы содержат CO — задайте α≥1).');return;}
+ mixFromCHOA(u[1],u[2],u[3],a,u[0]+', α='+a);
+}
+function mixFromD(){const L=memGetX('d');if(!L){alert('Сначала выполните расчёт дизеля.');return;}mixFromCHOA(L.P.C,L.P.H,L.P.O,L.P.alpha,'из расчёта дизеля');}
+function mixFromP(){const L=memGetX('p');if(!L){alert('Сначала выполните расчёт бензина.');return;}mixFromCHOA(L.P.C,L.P.H,L.P.O,L.P.alpha,'из расчёта бензина');}
+function setMix(arr,note){
+ const scheme=document.getElementById('mixScheme').value;
+ let t=parseFloat((document.getElementById('mixT').value||'25').replace(',','.'));
+ if(!isFinite(t))t=25;
+ if(scheme==='mass'){
+  let s=0;const w=arr.map(p=>{const q=gasPropsX(p[0],t);const mu=q?q.mu:(MUMAP[p[0]]||28.97);const m=p[1]*mu;s+=m;return [p[0],m];});
+  arr=w.map(p=>[p[0],p[1]/s]);
+ }
+ const R=arr.map(p=>[p[0],Math.round(p[1]*10000)/10000]);
+ if(R.length>0)R[R.length-1][1]=Math.round((1-R.slice(0,-1).reduce((s,p)=>s+p[1],0))*10000)/10000;
+ for(let r=0;r<6;r++){
+  const gE=document.getElementById('mixG'+r),xE=document.getElementById('mixX'+r);
+  if(r<R.length){gE.value=R[r][0];xE.value=String(R[r][1]);}else{xE.value='';}
+ }
+ if(note)alert(note);
+}
+function mixPresetApply(){
+ const i=parseInt(document.getElementById('mixPreset').value,10);
+ const p=MIXPRESET[i];if(!p)return;
+ if(p[1]===null){mixFromCHOA(0.87,0.126,0.004,1.3,p[0]);return;}
+ setMix(p[1],'Пресет «'+p[0]+'»: заполнено, нажмите «Рассчитать смесь».');
+}
+prodFuelInit();mixFuelInit();
+</script>
+<script>
+// ===== v6.2: именованные сохранения расчётов + Санкея теплового баланса =====
+// Вставить перед </body>. Самодостаточный блок, старый код не меняет.
+(function(){
+'use strict';
+window.TC=window.TC||{};
+const SN_KEY='tc_sn_list', AUTO_KEY=k=>'tc_auto_'+k;
+function cardOf(a){const el=document.getElementById(a);return el?el.closest('.card'):null;}
+function collect(kind){
+ const card=cardOf(kind==='Д'?'Ne':'pNe');if(!card)return null;
+ const data={};
+ card.querySelectorAll('input,select').forEach(el=>{
+  if(!el.id)return;
+  data[el.id]={v:el.value,c:el.type==='checkbox'?el.checked:undefined};
+ });
+ return data;
+}
+function applyFields(data){
+ if(!data)return 0;let n=0;
+ for(const id in data){
+  const el=document.getElementById(id);if(!el)continue;
+  if(el.type==='checkbox')el.checked=!!data[id].c;else el.value=data[id].v;
+  if(typeof validate==='function')try{validate(id);}catch(e){}
+  n++;
+ }
+ return n;
+}
+function snList(){try{const s=localStorage.getItem(SN_KEY);return s?JSON.parse(s):[];}catch(e){return[];}}
+function snWrite(l){try{localStorage.setItem(SN_KEY,JSON.stringify(l));}catch(e){alert('localStorage недоступен: '+e.message);}}
+TC.snSave=function(kind){
+ const name=prompt('Название сохранения (например, «Вар. 77»):');
+ if(!name)return;
+ const list=snList().filter(x=>!(x.name===name&&x.kind===kind));
+ const cur=memGet(kind==='Д'?'d':'b');
+ list.push({name:name,kind:kind,ts:Date.now(),fields:collect(kind),
+            label:(cur&&cur.label)||'',hasResult:!!(cur&&cur.R)});
+ snWrite(list);TC.snRender();
+};
+TC.snLoad=function(idx){
+ const list=snList(),s=list[idx];if(!s)return;
+ const n=applyFields(s.fields);TC.snRender();
+ const out=document.getElementById(s.kind==='Д'?'dcmpOut':'pcmpOut');
+ if(out)out.innerHTML='Загружено «'+s.name+'» ('+s.kind+'): восстановлено полей — '+n+'. Проверьте и нажмите «Рассчитать».';
+};
+TC.snDel=function(idx){
+ const list=snList();if(!list[idx])return;
+ if(!confirm('Удалить «'+list[idx].name+'»?'))return;
+ list.splice(idx,1);snWrite(list);TC.snRender();
+};
+TC.snRender=function(){
+ ['Д','Б'].forEach(kind=>{
+  const host=document.getElementById('snPanel'+kind);if(!host)return;
+  const list=snList().filter(x=>x.kind===kind);
+  let h='<b>Сохранённые расчёты ('+kind+'):</b> ';
+  h+=list.length?'':'<i>пока нет</i>';
+  list.forEach((s,i)=>{
+   h+='<span style="white-space:nowrap;margin-right:6px">'+s.name+
+    ' <button class="mbtn" onclick="TC.snLoad('+i+')">загрузить</button>'+
+    ' <button class="mbtn" onclick="TC.snDel('+i+')">×</button></span>';
+  });
+  h+='<br><button class="mbtn" onclick="TC.snSave(\''+kind+'\')">Сохранить как…</button>';
+  host.innerHTML=h;
+ });
+};
+TC.snAuto=function(kind){
+ const d=collect(kind);if(d)try{localStorage.setItem(AUTO_KEY(kind),JSON.stringify(d));}catch(e){}
+};
+TC.snRestore=function(kind){
+ try{const s=localStorage.getItem(AUTO_KEY(kind));if(!s)return 0;return applyFields(JSON.parse(s));}catch(e){return 0;}
+};
+function inject(kind){
+ const card=cardOf(kind==='Д'?'Ne':'pNe');if(!card)return;
+ const btns=card.querySelectorAll('.btns'),host=btns[btns.length-1];
+ if(!host||document.getElementById('snPanel'+kind))return;
+ const div=document.createElement('div');
+ div.id='snPanel'+kind;div.className='note';host.after(div);
+ const n=TC.snRestore(kind);TC.snRender();
+ if(n){
+  const out=document.getElementById(kind==='Д'?'dcmpOut':'pcmpOut');
+  if(out)out.innerHTML='Восстановлены поля последнего расчёта ('+n+' шт.) — нажмите «Рассчитать».';
+ }
+}
+try{
+ inject('Д');inject('Б');
+ if(TC.calc){const _c=TC.calc;TC.calc=function(){const r=_c.apply(this,arguments);try{TC.snAuto('Д');}catch(e){}return r;};}
+ if(TC.calcPetrol){const _p=TC.calcPetrol;TC.calcPetrol=function(){const r=_p.apply(this,arguments);try{TC.snAuto('Б');}catch(e){}return r;};}
+}catch(e){console.error('sn init:',e);}
+})();
+
+// ===== Санкея: перекрывает прежнюю drawHBScheme (тот же canvas, кнопка PNG работает) =====
+function drawHBScheme(id,Q,Qe,Qox,Qg,Qost){
+ const c=document.getElementById(id);if(!c)return;
+ const ctx=c.getContext('2d');const W=c.width,H=c.height;
+ ctx.clearRect(0,0,W,H);
+ if(!isFinite(Q)||!(Q>0)||!isFinite(Qe)||!isFinite(Qox)||!isFinite(Qg)||!isFinite(Qost)){
+  ctx.fillStyle='#78909c';ctx.font='15px Arial';ctx.textAlign='center';
+  ctx.fillText('Выполните расчёт — схема построится автоматически',W/2,H/2);
+  return;}
+ const items=[
+  ['Qе','полезная работа','#2e7d32',Qe],
+  ['Qохл','потери на охлаждение','#0288d1',Qox],
+  ['Qг','потери с газами','#ef6c00',Qg],
+  ['Qост','неучтённые','#757575',Qost]];
+ const top=56,bot=246,H0=bot-top,gap=9;
+ const xs0=52,xs1=100,xd0=548,xd1=584;
+ const pos=items.reduce((s,it)=>s+Math.max(it[3],0),0)||1;
+ const availH=H0-gap*(items.length-1);
+ items.forEach(it=>{it.h=Math.max(Math.max(it[3],0)/pos*availH,3);});
+ let y=top;items.forEach(it=>{it.yT=y;it.yB=y+it.h;y+=it.h+gap;});
+ ctx.fillStyle='#333';ctx.font='bold 17px Arial';ctx.textAlign='left';
+ ctx.fillText('Диаграмма Санкея теплового баланса',xs0-8,26);
+ ctx.font='13px Arial';ctx.fillStyle='#607d8b';
+ ctx.fillText('Ширина ленты ∝ доле теплоты',xs0-8,42);
+ let sCur=top;
+ items.forEach(it=>{
+  ctx.fillStyle=it[2];ctx.globalAlpha=0.40;
+  ctx.beginPath();
+  ctx.moveTo(xs1,sCur);
+  ctx.bezierCurveTo(xs1+150,sCur, xd0-150,it.yT, xd0,it.yT);
+  ctx.lineTo(xd0,it.yB);
+  ctx.bezierCurveTo(xd0-150,it.yB, xs1+150,sCur+it.h, xs1,sCur+it.h);
+  ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  sCur+=it.h;
+ });
+ ctx.fillStyle='#37474f';ctx.fillRect(xs0,top,xs1-xs0,H0);
+ ctx.save();ctx.translate(xs0-8,(top+bot)/2);ctx.rotate(-Math.PI/2);
+ ctx.textAlign='center';ctx.fillStyle='#263238';ctx.font='bold 13px Arial';
+ ctx.fillText('Q = '+fmt(Q,1)+' кДж/с (100 %)',0,0);ctx.restore();
+ ctx.textAlign='left';
+ items.forEach(it=>{
+  ctx.fillStyle=it[2];ctx.fillRect(xd0,it.yT,xd1-xd0,it.h);
+  ctx.fillStyle='#222';ctx.font='bold 13px Arial';ctx.fillText(it[0],xd1+8,it.yT+13);
+  ctx.font='11.5px Arial';ctx.fillStyle='#37474f';
+  ctx.fillText(fmt(it[3],1)+' кДж/с · '+fmt(it[3]/Q*100,2)+' %',xd1+8,it.yT+28);
+  ctx.fillStyle='#90a4ae';ctx.font='10.5px Arial';ctx.fillText(it[1],xd1+8,it.yT+42);
+ });
+ if(Qost<0){
+  ctx.fillStyle='#b71c1c';ctx.font='bold 12px Arial';
+  ctx.fillText('⚠ Qост < 0 ('+fmt(Qost,1)+' кДж/с): статьи потерь завышены — проверьте ξ и α',xs0-8,H-8);
+  ctx.strokeStyle='#b71c1c';ctx.setLineDash&&ctx.setLineDash([4,3]);
+  ctx.strokeRect(xd0,items[3].yT,xd1-xd0,items[3].h);
+  ctx.setLineDash&&ctx.setLineDash([]);
+ }
+}
+</script>
+<script>
+// ===== v6.3: силовой (динамический) расчёт КШМ — силы N/K/T, суммарный момент, маховик =====
+(function(){
+'use strict';
+window.TC=window.TC||{};
+function gf(id){const e=document.getElementById(id);if(!e)return NaN;const v=parseFloat((e.value||'').replace(',','.'));return isFinite(v)?v:NaN;}
+function gs(id){const e=document.getElementById(id);return e?e.value:'d';}
+function F(v,d){return (typeof v==='number'&&isFinite(v))?v.toFixed(d).replace('.',','):'—';}
+function allOf(){const r=[];for(let i=0;i<arguments.length;i++)arguments[i].forEach(v=>r.push(Math.abs(v)));return r;}
+
+function injectCard(){
+ if(document.getElementById('dynOut'))return;
+ const ref=document.getElementById('kshmCv');
+ const card=(ref&&ref.closest)?ref.closest('.card'):null;
+ const html=
+ '<h2>Кривошипно-шатунный механизм: силовой расчёт (динамика)</h2>'+
+ '<p class="note">Давление в цилиндре строится по индикаторной диаграмме последнего теплового расчёта с реальной кинематикой объёма V(φ): впуск (p=Pr) → сжатие (политропа n₁) → сгорание (скачок до λ·Pc; для дизеля далее изобара до ρ·Vc) → расширение (политропа n₂) → выпуск (p=Pr). '+
+ 'Силы: Pг = (p−p₀)·Fп; Pj = −m·R·ω²(cosφ+λcos2φ); β = arcsin(λ·sinφ); N = PΣ·sinβ; K = PΣ·cos(φ+β)/cosβ; T = PΣ·sin(φ+β)/cosβ; M = T·R. Средний инерционный момент за цикл ≈ 0 — внутренняя проверка модели. Для 4-тактного цикла (τ = 4).</p>'+
+ '<label>Источник: <select id="dynSrc"><option value="d">Дизель</option><option value="b">Бензин</option></select></label><br>'+
+ '<label>λш = R/Lш (0,1–0,6): <input id="dynLam" value="0.26" size="7"></label>'+
+ '<label>m движущихся частей, кг: <input id="dynMj" value="2.0" size="7"></label>'+
+ '<label>δ — коэффициент неравномерности хода: <input id="dynDelta" value="0.01" size="7"></label>'+
+ '<label>Порядок работы (через дефис, напр. 1-5-4-2-6-3-8-7-10-9; пусто = равномерный): <input id="dynOrder" value="" size="26"></label><br>'+
+ '<button onclick="TC.calcDyn()">Силовой расчёт</button>'+
+ '<button onclick="TC.savePng(\'dynCv\')">Скачать PNG момента</button>'+
+ '<button onclick="TC.savePng(\'dynCv2\')">Скачать PNG сил</button>'+
+ '<div id="dynOut"></div>'+
+ '<canvas id="dynCv" width="760" height="380" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas><br>'+
+ '<canvas id="dynCv2" width="760" height="380" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas>';
+ const div=document.createElement('div');
+ div.className='card';div.id='dynCard';div.innerHTML=html;
+ if(card&&card.after)card.after(div);else document.body.appendChild(div);
+}
+
+function drawChart(id,title,series,ylo,yhi,cyc){
+ const c=document.getElementById(id);if(!c)return;
+ const ctx=c.getContext('2d'),W=c.width,H=c.height,pad=46;
+ ctx.clearRect(0,0,W,H);
+ const xmap=v=>pad+(W-pad*2)*v/(cyc||720);
+ const Y=v=>(H-pad)-(H-pad-24)*(v-ylo)/(yhi-ylo);
+ ctx.strokeStyle='#90a4ae';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(pad,pad-8);ctx.lineTo(pad,H-pad);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ ctx.fillStyle='#607d8b';ctx.font='11px Arial';ctx.textAlign='center';
+ ((cyc===360)?[0,90,180,270,360]:[0,180,360,540,720]).forEach(v=>{const x=xmap(v);ctx.fillText(String(v),x,H-pad+14);
+  if(v>0&&v<(cyc||720)){ctx.globalAlpha=0.15;ctx.beginPath();ctx.moveTo(x,pad-8);ctx.lineTo(x,H-pad);ctx.stroke();ctx.globalAlpha=1;}});
+ if(ylo<0){ctx.globalAlpha=0.5;ctx.beginPath();ctx.moveTo(pad,Y(0));ctx.lineTo(W-pad,Y(0));ctx.stroke();ctx.globalAlpha=1;}
+ ctx.textAlign='right';ctx.fillStyle='#607d8b';ctx.font='10.5px Arial';
+ [ylo,(ylo+yhi)/2,yhi].forEach(v=>{ctx.fillText(v.toFixed(0),pad-4,Y(v)+3);});
+ series.forEach(s=>{
+  ctx.strokeStyle=s.color;ctx.lineWidth=s.width||1.6;ctx.setLineDash(s.dash||[]);
+  ctx.beginPath();
+  s.pts.forEach((pt,i)=>{const x=xmap(pt[0]),y=Y(pt[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.stroke();ctx.setLineDash([]);});
+ ctx.textAlign='left';ctx.font='11.5px Arial';let ly=pad+8;
+ series.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(pad,ly-7,14,3);ctx.fillStyle='#263238';ctx.fillText(s.name,pad+19,ly-2);ly+=15;});
+ ctx.fillStyle='#333';ctx.font='bold 14px Arial';ctx.fillText(title,pad,16);
+}
+
+TC.calcDyn=function(){try{
+ const memGetFn=window.__memGet||function(e){return (e==='d')?(window.__lastD||null):(window.__lastP||null);};
+ const L=memGetFn(gs('dynSrc'));
+ const out=document.getElementById('dynOut');
+ if(!L){out.innerHTML='<span class="warn">Сначала выполните тепловой расчёт (кнопка «Рассчитать»).</span>';return;}
+ const R=L.R,P=L.P||{};
+ const tau=isFinite(P.tau)?P.tau:4;
+ const cycle=(Math.abs(tau-2)<0.01)?360:720;
+ const Pk0=(isFinite(P.pi)?P.pi:1)*(isFinite(P.P0)?P.P0:1.013);
+ const Pa=(typeof R.Pa==='number')?R.Pa:(isFinite(P.PaK)?P.PaK*Pk0:NaN);
+ const Pc=R.Pc,Pz=R.Pz,Pb=R.Pb,Pr=(typeof R.Pr==='number'?R.Pr:(isFinite(P.PrK)?P.PrK*Pk0:NaN));
+ if(![Pa,Pc,Pz,Pb,Pr].every(v=>typeof v==='number'&&isFinite(v))){out.innerHTML='<span class="warn">В расчёте нет точек цикла (Pa, Pc, Pz, Pb, Pr).</span>';return;}
+ let lam=gf('dynLam');if(!(lam>0.05&&lam<0.6))lam=0.26;
+ let mj=gf('dynMj');if(!(mj>0))mj=2.0;
+ let dl=gf('dynDelta');if(!(dl>0&&dl<0.1))dl=0.01;
+ const rho=(typeof R.rho==='number'&&R.rho>1.001)?R.rho:1;
+ const n1=isFinite(P.n1)?P.n1:1.37, n2=isFinite(P.n2)?P.n2:1.25;
+ const D=R.D,S=R.S,n=isFinite(P.n)?P.n:R.n;
+ const ic=isFinite(P.i)?P.i:10;
+ const Sm=S/10,omm=S*100,om=Math.PI*n/30,Fp=Math.PI*omm*omm/4e6,Rk=omm/2000;
+ const Vh=Fp*Sm,Vc=Vh/((isFinite(P.eps)?P.eps:15.5)-1),Vmax=Vc+Vh,Vz=rho*Vc;
+ const p0=0.1013;
+ let phiZ=0;
+ if(rho>1.001){let lo=0.01,hi=89.9;
+  for(let k=0;k<60;k++){const mid=(lo+hi)/2;
+   const V=Vc+Fp*Rk*(1-Math.cos(mid*Math.PI/180)+(lam/4)*(1-Math.cos(2*mid*Math.PI/180)));
+   if(V<Vz)lo=mid;else hi=mid;}
+  phiZ=(lo+hi)/2;}
+ const Nn=cycle;
+ const ph=[],pA=[],Pg=[],Pj=[],PS=[],Kk=[],Tt=[],Nf=[],bb=[];
+ for(let d=0;d<Nn;d++){
+  const phi=d*Math.PI/180;
+  const V=Vc+Fp*Rk*(1-Math.cos(phi)+(lam/4)*(1-Math.cos(2*phi)));
+  let pv;
+  if(cycle===360){
+   if(d<165)pv=(d<phiZ)?Pz:Pz*Math.pow(Vz/V,n2);
+   else if(d<195)pv=Pa;
+   else pv=Pa*Math.pow(Vmax/V,n1);}
+  else{
+   if(d<180)pv=Pa;
+   else if(d<360)pv=Pa*Math.pow(Vmax/V,n1);
+   else if(d<360+phiZ)pv=Pz;
+   else if(d<540)pv=Pz*Math.pow(Vz/V,n2);
+   else pv=Pr;}
+  ph.push(d);pA.push(pv);
+  const b=Math.asin(lam*Math.sin(phi));bb.push(b);
+  const pg=(pv-p0)*1e5*Fp;
+  const pj=-mj*Rk*om*om*(Math.cos(phi)+lam*Math.cos(2*phi));
+  const ps=pg+pj;
+  Pg.push(pg);Pj.push(pj);PS.push(ps);
+  Kk.push(ps*Math.cos(phi+b)/Math.cos(b));
+  Tt.push(ps*Math.sin(phi+b)/Math.cos(b));
+  Nf.push(ps*Math.sin(b));}
+ const Mk1=Tt.map(t=>t*Rk);
+ let mjMean=0;
+ for(let d=0;d<Nn;d++){const phi=ph[d]*Math.PI/180;
+  mjMean+=Pj[d]*Math.sin(phi+bb[d])/Math.cos(bb[d])*Rk;}
+ mjMean/=Nn;
+ let phases=null,orderNote='равномерный (интервал '+(cycle/ic).toFixed(1)+' °)';
+ const ordEl=document.getElementById('dynOrder');
+ const ordStr=ordEl?(ordEl.value||'').trim():'';
+ if(ordStr){
+  const arr=ordStr.split(/[\s,;\-]+/).map(s=>parseInt(s,10)).filter(v=>isFinite(v));
+  const ok=arr.length===ic&&arr.every(v=>v>=1&&v<=ic)&&new Set(arr).size===ic;
+  if(ok){phases=[];const step=cycle/ic;arr.forEach((v,idx)=>{phases[v-1]=idx*step;});
+   orderNote='по заданному порядку: '+arr.join('-');}
+  else orderNote='<span class="warn">порядок не прошёл проверку (нужно '+ic+' неповторяющихся номеров 1…'+ic+') — взят равномерный</span>';}
+ const Mtot=new Array(Nn).fill(0);
+ for(let c=0;c<ic;c++){
+  const phase=phases?phases[c]:cycle*c/ic;
+  for(let d=0;d<Nn;d++){
+   let a=(d-phase)%cycle;if(a<0)a+=cycle;
+   const i0=Math.floor(a),i1=(i0+1)%Nn,fr=a-i0;
+   Mtot[d]+=Mk1[i0]*(1-fr)+Mk1[i1]*fr;}}
+ const meanTot=Mtot.reduce((a,b)=>a+b,0)/Nn;
+ const Ni=(typeof R.Ni==='number')?R.Ni:NaN, Ne=isFinite(P.Ne)?P.Ne:NaN;
+ const etaMex=isFinite(P.etaMex)?P.etaMex:NaN;
+ const mInd=9550*Ni/n, mEff=9550*Ne/n;
+ const mTheor=(typeof R.PiT==='number'&&isFinite(R.Vh))?(R.PiT*1e5*(R.Vh/1000)*ic/(Math.PI*tau)):NaN;
+ let cum=0,cmax=-1e18,cmin=1e18;
+ for(let d=1;d<Nn;d++){
+  cum+=0.5*((Mtot[d-1]-meanTot)+(Mtot[d]-meanTot))*(Math.PI/180);
+  if(cum>cmax)cmax=cum;if(cum<cmin)cmin=cum;}
+ const DL=cmax-cmin,J=DL/(dl*om*om);
+ const maxOf=a=>Math.max.apply(null,a);
+ const maxPS=maxOf(PS),atPS=PS.indexOf(maxPS);
+ const maxN=maxOf(Nf.map(Math.abs)),maxK=maxOf(Kk),maxT=maxOf(Tt);
+ const maxM=maxOf(Mtot),minM=Math.min.apply(null,Mtot);
+ let tbl='<table><tr><th>φ, °ПКВ</th><th>p, бар</th><th>Pг, кН</th><th>Pj, кН</th><th>PΣ, кН</th><th>N, кН</th><th>K, кН</th><th>T, кН</th><th>M цил., Н·м</th><th>M сумм., Н·м</th></tr>';
+ for(let d=0;d<Nn;d+=15){
+  tbl+='<tr><td>'+d+'</td><td class="r">'+F(pA[d],2)+'</td><td class="r">'+F(Pg[d]/1000,2)+'</td><td class="r">'+F(Pj[d]/1000,2)+
+   '</td><td class="r">'+F(PS[d]/1000,2)+'</td><td class="r">'+F(Nf[d]/1000,2)+'</td><td class="r">'+F(Kk[d]/1000,2)+
+   '</td><td class="r">'+F(Tt[d]/1000,2)+'</td><td class="r">'+F(Mk1[d],1)+'</td><td class="r">'+F(Mtot[d],1)+'</td></tr>';}
+ tbl+='</table>';
+ out.innerHTML=
+ '<p><b>Максимальные силы:</b> PΣ = '+F(maxPS/1000,1)+' кН при φ = '+atPS+' °ПКВ; N = '+F(maxN/1000,1)+' кН; K = '+F(maxK/1000,1)+' кН; T = '+F(maxT/1000,1)+' кН. Mmax = '+F(maxM,0)+' Н·м; Mmin = '+F(minM,0)+' Н·м.</p>'+
+ '<p><b>Средний момент:</b> интеграл по петле = '+F(meanTot,1)+' Н·м'+(isFinite(mTheor)?(' (контроль: PiT·Vh·i/(π·τ) = '+F(mTheor,1)+' Н·м — интегрирование точное)'):'')+
+ '; 9550·Ni/n = '+F(mInd,1)+' Н·м. Расхождение интеграла с 9550·Ni/n ожидаемо: петля даёт теоретическое среднее PiT (без полноты диаграммы φн и насосных потерь), Ni — действительное.</p>'+
+ '<p><b>Эффективный момент:</b> Mср·ηмех = '+F(meanTot*etaMex,1)+' Н·м против 9550·Ne/n = '+F(mEff,1)+' Н·м.</p>'+
+ '<p><b>Маховик:</b> избыточная работа ΔL = '+F(DL,1)+' Дж; при δ = '+F(dl,3)+' J = ΔL/(δω²) = <b>'+F(J,2)+' кг·м²</b> (справочно при δ = 0,01: '+F(DL/(0.01*om*om),2)+' кг·м²). Неровность хода (Mmax−Mmin)/Mср = '+F((maxM-minM)/meanTot,2)+'.</p>'+
+ '<p class="note">'+(cycle===360?'Двухтактный режим: цикл 360 °ПКВ; расширение до 165° (открытие выпускного клапана), продувка 165–195° при Pa, сжатие от 195° (учебная схематизация газообмена). ':'')+'Порядок работы: '+orderNote+'. Средний момент инерционных сил за цикл = '+F(mjMean,3)+' Н·м (должно быть ≈ 0 ✓).</p>'+tbl;
+ window.__dynData={ph:ph,p:pA,Pg:Pg,Pj:Pj,PS:PS,K:Kk,T:Tt,Nf:Nf,Mk1:Mk1,Mtot:Mtot,meanTot:meanTot,mInd:mInd,mEff:mEff,ic:ic};
+ const yLo=Math.min(0,minM)*1.05, yHi=maxM*1.05;
+ drawChart('dynCv','Суммарный крутящий момент M(φ), Н·м',[
+  {name:'M суммарный',color:'#1565c0',pts:ph.map((v,i)=>[v,Mtot[i]])},
+  {name:'M одного цил. × '+ic,color:'#90a4ae',width:1,dash:[4,3],pts:ph.map((v,i)=>[v,Mk1[i]*ic])},
+  {name:'Mср (интеграл)',color:'#2e7d32',width:1,dash:[6,4],pts:[[0,meanTot],[Nn,meanTot]]},
+  {name:'9550·Ni/n (инд.)',color:'#ef6c00',width:1,dash:[2,3],pts:[[0,mInd],[Nn,mInd]]},
+  {name:'9550·Ne/n (эф.)',color:'#c62828',width:1,dash:[2,3],pts:[[0,mEff],[Nn,mEff]]}
+ ],yLo,yHi,Nn);
+ const fMax=Math.max.apply(null,allOf(PS,Pj).concat(Pg))/1000*1.1;
+ drawChart('dynCv2','Силы в КШМ одного цилиндра, кН',[
+  {name:'PΣ — суммарная',color:'#c62828',pts:ph.map((v,i)=>[v,PS[i]/1000])},
+  {name:'Pг — газовая',color:'#ef6c00',width:1.2,dash:[5,3],pts:ph.map((v,i)=>[v,Pg[i]/1000])},
+  {name:'Pj — инерционная',color:'#1565c0',width:1.2,dash:[2,3],pts:ph.map((v,i)=>[v,Pj[i]/1000])}
+ ],-fMax,fMax,Nn);
+}catch(e){document.getElementById('dynOut').innerHTML='<span class="warn">Ошибка: '+e.message+'</span>';console.error(e);}};
+
+try{injectCard();}catch(e){console.error('dyn init:',e);}
+})();
+</script>
+<script>
+// ===== v6.8: система охлаждения — жидкость, насос, радиатор (противоток), вентилятор, патрубок =====
+(function(){
+'use strict';
+window.TC=window.TC||{};
+function gf(id){const e=document.getElementById(id);if(!e)return NaN;const v=parseFloat((e.value||'').replace(',','.'));return isFinite(v)?v:NaN;}
+function F(v,d){return (typeof v==='number'&&isFinite(v))?v.toFixed(d).replace('.',','):'—';}
+function injectCool(){
+ if(document.getElementById('coolOut'))return;
+ const refD=document.getElementById('dynCard');
+ const refK=document.getElementById('kshmCv');
+ const ref=refD||refK;
+ const host=ref?((ref.closest)?ref.closest('.card'):null):null;
+ const html=
+ '<h2>Система охлаждения (оценка)</h2>'+
+ '<p class="note">Отводимая теплота Qж — по эмпирике методички из последнего теплового расчёта (пересчитывается из памяти: работает и после перезагрузки страницы). Радиатор — противоточный, напор среднелогарифмический. В скобках — типовые учебные диапазоны.</p>'+
+ '<div>'+
+ '<label>K теплопередачи радиатора, Вт/(м²·К) (70–140) <input id="coolK" value="100"></label>'+
+ '<label>ΔTж — нагрев жидкости, К (6–12) <input id="coolDtj" value="8"></label>'+
+ '<label>Тж вход в радиатор, °C (85–100) <input id="coolTz1" value="95"></label>'+
+ '<label>Тв вход (воздух), °C (35–50) <input id="coolTv1" value="45"></label>'+
+ '<label>ΔTв — нагрев воздуха, К (15–30) <input id="coolDtV" value="20"></label>'+
+ '<label>Δpв — напор вентилятора, Па (800–1200) <input id="coolDpV" value="1000"></label>'+
+ '<label>ηв — КПД вентилятора (0,6–0,85) <input id="coolEtaV" value="0,7"></label>'+
+ '<label>Δpн — напор насоса, кПа (100–200) <input id="coolDpN" value="150"></label>'+
+ '<label>ηн — КПД насоса (0,6–0,8) <input id="coolEtaN" value="0,75"></label>'+
+ '<label>w — скорость воды в патрубке, м/с (1–2) <input id="coolW" value="1,5"></label>'+
+ '</div>'+
+ '<p><button id="coolBtn">Рассчитать систему охлаждения</button></p>'+
+ '<div id="coolOut"></div>'+
+ '<canvas id="coolCv" width="760" height="300" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas>'+
+ '<canvas id="coolCv2" width="760" height="300" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas>';
+ const div=document.createElement('div');
+ div.className='card';div.id='coolCard';div.innerHTML=html;
+ if(host&&host.after)host.after(div);else document.body.appendChild(div);
+ const b=document.getElementById('coolBtn');if(b)b.onclick=function(){TC.calcCool();};
+}
+function chart(id,title,series,ylo,yhi,xmax,mark){
+ const c=document.getElementById(id);if(!c)return;
+ const ctx=c.getContext('2d'),W=c.width,H=c.height,pad=46;
+ ctx.clearRect(0,0,W,H);
+ const X=v=>pad+(W-pad*2)*v/(xmax||720);
+ const Y=v=>(H-pad)-(H-pad-24)*(v-ylo)/(yhi-ylo);
+ ctx.strokeStyle='#90a4ae';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(pad,pad-8);ctx.lineTo(pad,H-pad);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ for(let g=0;g<=5;g++){const yy=Y(ylo+(yhi-ylo)*g/5);ctx.strokeStyle='#e0e0e0';ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(W-pad,yy);ctx.stroke();
+  ctx.fillStyle='#607d8b';ctx.font='10px Arial';ctx.fillText((ylo+(yhi-ylo)*g/5).toFixed(1),4,yy+3);}
+ let ly=pad+8;
+ series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();
+  s.pts.forEach((pt,i)=>{const xx=X(pt[0]),yy=Y(pt[1]);if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);});ctx.stroke();
+  ctx.fillStyle=s.color;ctx.fillRect(pad,ly-7,14,3);ctx.fillStyle='#263238';ctx.font='11.5px Arial';ctx.fillText(s.name,pad+19,ly-2);ly+=15;});
+ if(mark){ctx.fillStyle='#d32f2f';ctx.beginPath();ctx.arc(X(mark[0]),Y(mark[1]),5,0,6.3);ctx.fill();}
+ ctx.fillStyle='#333';ctx.font='bold 14px Arial';ctx.fillText(title,pad,16);
+}
+TC.calcCool=function(){try{
+ const memGetFn=window.__memGet||function(e){return (e==='d')?(window.__lastD||null):(window.__lastP||null);};
+ const Ld=memGetFn('d'),Lb=memGetFn('b');
+ const L=Ld||Lb, eng=Ld?'d':'b';
+ const out=document.getElementById('coolOut');
+ if(!out)return;
+ if(!L){out.innerHTML='<span class="warn">Сначала выполните тепловой расчёт (кнопка «Рассчитать»).</span>';return;}
+ const R=L.R,P=L.P||{};
+ const Dcm=R.D*10;
+ const Qox=(eng==='d')?P.ck*P.i*Math.pow(Dcm,1+2*P.hk)*Math.pow(P.n,P.hk)/P.alpha*(P.k05?0.5:1)/1000
+                   :0.45*P.i*Math.pow(Dcm,2.3)*Math.pow(P.n,0.65)/P.alpha/1000;
+ const Qe=(typeof P.Ne==='number')?P.Ne:NaN;
+ const K=gf('coolK'),dTj=gf('coolDtj'),Tz1=gf('coolTz1'),Tv1=gf('coolTv1'),dTv=gf('coolDtV'),
+       DpV=gf('coolDpV'),EtaV=gf('coolEtaV'),DpN=gf('coolDpN')*1000,EtaN=gf('coolEtaN'),w=gf('coolW');
+ if(![Qox,K,dTj,Tz1,Tv1,dTv,DpV,EtaV,DpN,EtaN,w].every(v=>isFinite(v))||K<=0||dTj<=0||dTv<=0||EtaV<=0||EtaN<=0||w<=0){
+  out.innerHTML='<span class="warn">Проверьте исходные данные охлаждения (K, ΔTж, ΔTв, КПД, скорость — должны быть положительными числами).</span>';return;}
+ const cj=4.19, cp=1.005, rj=1000, rv=1.14;
+ const Gj=Qox/(cj*dTj);
+ const Vn=Gj/rj*1.15;
+ const Nn=Vn*DpN/EtaN/1000;
+ const Tz2=Tz1-dTj, Tv2=Tv1+dTv;
+ const dTb=Tz1-Tv2, dTm=Tz2-Tv1;
+ let dTsr=NaN, warn='';
+ if(dTb<=0||dTm<=0){dTsr=NaN;}
+ else dTsr=(dTb-dTm)/Math.log(dTb/dTm);
+ const Fsr=Qox*1000/(K*dTsr);
+ const Gv=Qox/(cp*dTv);
+ const Vv=Gv/rv;
+ const Nv=Vv*DpV/EtaV/1000;
+ const d=2*Math.sqrt(Gj/(rj*Math.PI*w))*1000;
+ const share=Qe>0?Qox/Qe*100:NaN;
+ let warn2='';
+ if(share>35)warn2='<p class="note">⚠ Доля охлаждения '+F(share,1)+'% от эффективной мощности велика: проверьте флажок «множитель ×0,5 в формуле Qохл» — с ним Qж упадёт вдвое и цифры станут ближе к типовым учебным.</p>';
+ let ht='<table><tr><th>Показатель</th><th>Значение</th></tr>'+
+ '<tr><td>Qж — отводимая теплота</td><td>'+F(Qox,2)+' кДж/с ('+F(share,1)+'% от Qe)</td></tr>'+
+ '<tr><td>Расход жидкости Gж</td><td>'+F(Gj,3)+' кг/с ('+F(Gj/rj*60000,0)+' л/мин)</td></tr>'+
+ '<tr><td>Подача насоса (запас ×1,15)</td><td>'+F(Vn*60000,0)+' л/мин</td></tr>'+
+ '<tr><td>Мощность насоса Nн</td><td>'+F(Nn,2)+' кВт</td></tr>'+
+ '<tr><td>ΔTб / ΔTм (противоток)</td><td>'+F(dTb,1)+' / '+F(dTm,1)+' К</td></tr>'+
+ '<tr><td>ΔTср среднелогарифмический</td><td>'+F(dTsr,2)+' К</td></tr>'+
+ '<tr><td>Поверхность радиатора F</td><td>'+F(Fsr,2)+' м²</td></tr>'+
+ '<tr><td>Расход воздуха Gв</td><td>'+F(Gv,3)+' кг/с ('+F(Vv,2)+' м³/с)</td></tr>'+
+ '<tr><td>Мощность вентилятора Nв</td><td>'+F(Nv,2)+' кВт</td></tr>'+
+ '<tr><td>Диаметр патрубка (w='+F(w,1)+' м/с)</td><td>'+F(d,1)+' мм</td></tr>'+
+ '</table>'+warn2+
+ '<p class="note">Примечание: газообмен в тепловом расчёте смоделирован учебно; Qж — учебная эмпирика методички. Поверхность радиатора F — суммарная оребрённая (не габарит фронтальной площади).</p>';
+ out.innerHTML=ht;
+ chart('coolCv','Поверхность радиатора F(K)',[
+  {name:'F(K), м²',color:'#1976d2',pts:Array.from({length:29},(_,t)=>{const kk=70+t*2.5;return [kk,Qox*1000/(kk*dTsr)];})}
+ ],0,Math.max(80,Qox*1000/(70*dTsr)*1.15),140,[K,Fsr]);
+ chart('coolCv2','Температурная схема радиатора (противоток)',[
+  {name:'жидкость '+F(Tz1,0)+'→'+F(Tz2,0)+' °C',color:'#f57c00',pts:[[0,Tz1],[1,Tz2]]},
+  {name:'воздух '+F(Tv2,0)+'→'+F(Tv1,0)+' °C',color:'#388e3c',pts:[[0,Tv2],[1,Tv1]]}
+ ],Math.min(Tv1,Tz2)-10,Tz1+10,1);
+}catch(e){const o=document.getElementById('coolOut');if(o)o.innerHTML='<span class="warn">Ошибка расчёта охлаждения: '+e.message+'</span>';throw e;}};
+// перехват calcDyn: после его вызова достраиваем карточку охлаждения
+const origDyn=TC.calcDyn;
+TC.calcDyn=function(){const r=origDyn?origDyn.apply(this,arguments):undefined;injectCool();return r;};
+injectCool();
+})();
+</script>
+
+<script>
+
+// ===== v6.9: оптимизатор — подбор ε/λ/π перебором сетки через то же ядро расчёта =====
+(function(){
+'use strict';
+window.TC=window.TC||{};
+function gf(id){const e=document.getElementById(id);if(!e)return NaN;const v=parseFloat((e.value||'').replace(',','.'));return isFinite(v)?v:NaN;}
+function F(v,d){return (typeof v==='number'&&isFinite(v))?v.toFixed(d).replace('.',','):'—';}
+function chart(id,title,series,ylo,yhi,xmax,mark){
+ const c=document.getElementById(id);if(!c)return;
+ const ctx=c.getContext('2d'),W=c.width,H=c.height,pad=46;
+ ctx.clearRect(0,0,W,H);
+ const X=v=>pad+(W-pad*2)*v/(xmax||720);
+ const Y=v=>(H-pad)-(H-pad-24)*(v-ylo)/(yhi-ylo);
+ ctx.strokeStyle='#90a4ae';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(pad,pad-8);ctx.lineTo(pad,H-pad);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ for(let g=0;g<=5;g++){const yy=Y(ylo+(yhi-ylo)*g/5);ctx.strokeStyle='#e0e0e0';ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(W-pad,yy);ctx.stroke();
+  ctx.fillStyle='#607d8b';ctx.font='10px Arial';ctx.fillText((ylo+(yhi-ylo)*g/5).toFixed(1),4,yy+3);}
+ let ly=pad+8;
+ series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();
+  s.pts.forEach((pt,i)=>{const xx=X(pt[0]),yy=Y(pt[1]);if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);});ctx.stroke();
+  ctx.fillStyle=s.color;ctx.fillRect(pad,ly-7,14,3);ctx.fillStyle='#263238';ctx.font='11.5px Arial';ctx.fillText(s.name,pad+19,ly-2);ly+=15;});
+ if(mark){ctx.fillStyle='#d32f2f';ctx.beginPath();ctx.arc(X(mark[0]),Y(mark[1]),5,0,6.3);ctx.fill();}
+ ctx.fillStyle='#333';ctx.font='bold 14px Arial';ctx.fillText(title,pad,16);
+}
+function anchor(){
+ const c=document.getElementById('coolCard');
+ if(c&&c.parentNode)return c;
+ const d=document.getElementById('dynCard');
+ if(d){const w=d.closest?d.closest('.card'):null;if(w)return w;}
+ return null;
+}
+function injectOpt(){
+ const card=document.getElementById('optCard');
+ const ref=anchor();
+ if(card&&ref){
+  if(ref.previousSibling===card||ref.previousElementSibling===card)return;
+  ref.parentNode.insertBefore(card,ref);return;
+ }
+ if(card||!ref)return;
+ const div=document.createElement('div');
+ div.className='card';
+ div.id='optCard';
+ div.innerHTML=
+ '<h2>Оптимизатор (подбор ε/λ/π)</h2>'+
+ '<p class="note">Перебор сетки ε × λ × π <b>через то же ядро расчёта</b>, что и основной калькулятор (не упрощённая модель): базовые параметры берутся из последнего теплового расчёта. Критерий — с лимитом Pz (ресурс дизеля ≈ 16 МПа). Отсекаются нефизичные габариты (D &gt; 300 мм, S/D вне 0,7–2,2) и точки с предупреждениями ядра.</p>'+
+ '<div>'+
+ '<label>Критерий <select id="optCrit"><option value="pe">Максимум pe</option><option value="ge">Минимум ge</option><option value="eta">Максимум КПД ηe</option></select></label>'+
+ '<label>Лимит Pz, МПа (8–20) <input id="optPzMax" value="16"></label>'+
+ '<div style="margin:8px 0"><button id="optRun">Найти оптимум</button> <button id="optApply">Применить лучший вариант</button></div>'+
+ '</div>'+
+ '<div id="optOut"></div>'+
+ '<canvas id="optCv" width="760" height="320" style="max-width:100%;border:1px solid #ccc;background:#fff"></canvas>';
+ ref.parentNode.insertBefore(div,ref);
+ const b1=document.getElementById('optRun');if(b1)b1.onclick=function(){TC.calcOpt();};
+ const b2=document.getElementById('optApply');if(b2)b2.onclick=function(){TC.applyOpt();};
+}
+let best=null,curEng=null;
+TC.calcOpt=function(){
+ try{
+  const memGetFn=window.__memGet||function(e){return (e==='d')?(window.__lastD||null):(window.__lastP||null);};
+  const Ld=memGetFn('d'),Lb=memGetFn('b');
+  const L=Ld||Lb, eng=Ld?'d':'b';
+  const out=document.getElementById('optOut');
+  if(!out)return;
+  if(!L){out.innerHTML='<span class="warn">Сначала выполните тепловой расчёт (кнопка «Рассчитать»).</span>';return;}
+  const baseP=L.P||{};
+  const engF=(eng==='d')?window.__engineDiesel:window.__enginePetrol;
+  if(typeof engF!=='function'){out.innerHTML='<span class="warn">Ядро расчёта недоступно (экспорт ядра не найден).</span>';return;}
+  const sel=document.getElementById('optCrit');
+  const crit=sel?sel.value:'pe';
+  const pzMaxBar=(isFinite(gf('optPzMax'))?gf('optPzMax'):16)*10;
+  const isD=(eng==='d');
+  const eps0=isD?10:5, eps1=isD?22:12;
+  const lam0=isD?1.2:2.0, lam1=isD?2.5:4.0;
+  const pi0=isD?1.0:1.0, pi1=isD?3.0:2.0;
+  const stEps=isFinite(gf('optStepEps'))?gf('optStepEps'):0.25;
+  const sEps=Math.min(1,Math.max(0.05,stEps)), sLam=0.05, sPi=0.05;
+  const curKey=baseP.eps.toFixed(4)+'|'+baseP.lam.toFixed(4)+'|'+baseP.pi.toFixed(4);
+  const res=[];
+  for(let eps=eps0;eps<=eps1+1e-9;eps+=sEps){
+   for(let lam=lam0;lam<=lam1+1e-9;lam+=sLam){
+    for(let pi=pi0;pi<=pi1+1e-9;pi+=sPi){
+     const P=Object.assign({},baseP,{eps:eps,lam:lam,pi:pi});
+     let R=null;
+     try{R=engF(P);}catch(e){R=null;}
+     if(!R||!isFinite(R.Pz)||!isFinite(R.Pe))continue;
+     if(R.Pz>pzMaxBar)continue;
+     if(R.warn&&R.warn.length)continue;
+     const Dcm=R.D*10, sd=R.S/R.D;
+     if(!(Dcm>0&&Dcm<=30)||!(sd>=0.7&&sd<=2.2))continue;
+     const sc=(crit==='pe')?R.Pe:(crit==='ge')?-R.ge:R.etae;
+     res.push({eps:eps,lam:lam,pi:pi,Pe:R.Pe,Pz:R.Pz,ge:R.ge,etae:R.etae,Ne:R.Ne?R.Ne:null,Vh:R.Vh,D:R.D,S:R.S,sc:sc,key:eps.toFixed(4)+'|'+lam.toFixed(4)+'|'+pi.toFixed(4)});
+    }
+   }
+  }
+  if(!res.length){out.innerHTML='<span class="warn">В заданной сетке нет ни одной точки, удовлетворяющей лимиту Pz = '+F(pzMaxBar/10,1)+' МПа. Ослабьте лимит или сузьте π.</span>';return;}
+  res.sort((a,b)=>b.sc-a.sc);
+  const top=res.slice(0,10);
+  best=top[0];curEng=eng;
+  const cur=res.find(r=>r.key===curKey)||null;
+  const isB=(crit==='pe')?['pe, МПа',(v)=>v/10]:((crit==='ge')?['ge, г/(кВт·ч)',(v)=>v]:['ηe',(v)=>v*100]);
+  let h='<table><tr><th>№</th><th>ε</th><th>λ</th><th>π</th><th>pe, МПа</th><th>Pz, бар</th><th>ge, г/(кВт·ч)</th><th>ηe</th><th>D×S, мм</th></tr>';
+  top.forEach((r,idx)=>{
+   const mark=(r.key===best.key)?' ★':((cur&&r.key===cur.key)?' ← текущий':'');
+   h+='<tr><td>'+(idx+1)+'</td><td>'+F(r.eps,2)+'</td><td>'+F(r.lam,3)+'</td><td>'+F(r.pi,2)+'</td><td>'+F(r.Pe/10,3)+'</td><td>'+F(r.Pz,2)+'</td><td>'+F(r.ge*1000,1)+'</td><td>'+F(r.etae*100,1)+'%</td><td>'+F(r.D*10,0)+'×'+F(r.S*10,0)+mark+'</td></tr>';
+  });
+  h+='</table>';
+  const curTxt=cur?('Текущий вариант: pe = '+F(cur.Pe/10,3)+' МПа, Pz = '+F(cur.Pz,2)+' бар, ge = '+F(cur.ge*1000,1)+' г/(кВт·ч), ηe = '+F(cur.etae*100,1)+'%.'):'';
+  h+='<p class="note">Лучший по критерию «'+(crit==='pe'?'максимум pe':(crit==='ge'?'минимум ge':'максимум КПД'))+'»: ε = '+F(best.eps,2)+', λ = '+F(best.lam,3)+', π = '+F(best.pi,2)+' → pe = '+F(best.Pe/10,3)+' МПа, Pz = '+F(best.Pz,1)+' бар, ge = '+F(best.ge*1000,1)+' г/(кВт·ч), ηe = '+F(best.etae*100,1)+'%. '+curTxt+' Звёздочкой отмечен лучший вариант, «← текущий» — ваш расчёт.</p>';
+  out.innerHTML=h;
+  // график pe(eps) при оптимальных lam/pi + точки
+  const pts=[];let ylo=1e9,yhi=-1e9,ptsAll=[];
+  for(let e=eps0;e<=eps1+1e-9;e+=sEps){
+   const P=Object.assign({},baseP,{eps:e,lam:best.lam,pi:best.pi});
+   let R=null;try{R=engF(P);}catch(err){R=null;}
+   if(!R||!isFinite(R.Pe)||!isFinite(R.Pz))continue;
+   if(R.Pz>pzMaxBar||R.warn&&R.warn.length)continue;
+   const Dcm=R.D*10,sd=R.S/R.D;
+   if(!(Dcm>0&&Dcm<=30)||!(sd>=0.7&&sd<=2.2))continue;
+   pts.push([e,R.Pe]);if(R.Pe<ylo)ylo=R.Pe;if(R.Pe>yhi)yhi=R.Pe;
+  }
+  if(cur&&isFinite(cur.Pe))ptsAll.push([cur.eps,cur.Pe]);
+  if(pts.length){ylo=Math.max(0,ylo-(yhi-ylo)*0.08);yhi+=(yhi-ylo)*0.05+1e-9;
+   chart('optCv','pe(ε) при λ* = '+F(best.lam,3)+', π* = '+F(best.pi,2),[{name:'pe, бар (лимит Pz ≤ '+F(pzMaxBar,0)+')',color:'#1976d2',pts:pts}],ylo,yhi,eps1,ptsAll[0]);}
+  else{const c=document.getElementById('optCv');if(c){const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#333';ctx.font='bold 14px Arial';ctx.fillText('Допустимая область пуста — постройте график после подбора',46,16);}}
+ }catch(e){const o=document.getElementById('optOut');if(o)o.innerHTML='<span class="warn">Ошибка оптимизатора: '+e.message+'</span>';throw e;}
+};
+TC.applyOpt=function(){
+ if(!best||!curEng){alert('Сначала найдите оптимум.');return;}
+ function setVal(id,v){const e=document.getElementById(id);if(e)e.value=String(v);}
+ if(curEng==='d'){setVal('eps',Math.round(best.eps*100)/100);setVal('lam',Math.round(best.lam*100)/100);setVal('pi',Math.round(best.pi*100)/100);}
+ else{setVal('peps',Math.round(best.eps*100)/100);setVal('plam',Math.round(best.lam*100)/100);setVal('ppi',Math.round(best.pi*100)/100);}
+ if(curEng==='d'&&TC.calc)TC.calc();
+ else if(curEng!=='d'&&TC.calcPetrol)TC.calcPetrol();
+};
+const origDyn=TC.calcDyn;
+TC.calcDyn=function(){const r=origDyn?origDyn.apply(this,arguments):undefined;injectOpt();return r;};
+injectOpt();
+})();
+
+</script>
+</body>
+</html>
